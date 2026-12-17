@@ -6238,12 +6238,12 @@ function attempt(move){
  k++;cursor++;busy=true;draw('Верно! Ход соперника…');let id=token
  setTimeout(()=>{if(id!==token||mode!==1||!queue.length)return;sound(S[k][2]);k++;cursor++;busy=false;draw('Верно. Продолжи комбинацию.')},450)
 }
-function explore(line,ply){if(busy)return;branch=line;cursor=ply;draw()}
+function explore(line,ply){if(busy)return;if(ply>cursor)sound('move');branch=line;cursor=ply;draw()}
 function navigate(action){
  if(busy)return
  let [i,h]=P[q],max=branch==='played'?G[i].moves.length-1:h+k
  let nodes=Array.from({length:max+1},(_,z)=>({id:z?'01':'',children:z<max?[{id:'01'}]:[]}))
- control[action]({initialPath:'01'.repeat(h),path:'01'.repeat(cursor),mainline:nodes,node:nodes[cursor],userJump:path=>{cursor=Math.min(max,path.length/2);draw()}})
+ control[action]({initialPath:'01'.repeat(h),path:'01'.repeat(cursor),mainline:nodes,node:nodes[cursor],userJump:path=>explore(branch,Math.min(max,path.length/2))})
 }
 function fmt(a){if(Math.abs(a)===10000)return a>0?'Мат':'Получен мат';return (a>0?'+':a<0?'−':'')+(Math.abs(a)>9000?'M'+(10000-Math.abs(a)):(Math.abs(a)/100).toFixed(2))}
 function reveal(){flag();shown=true;k=P[q][5].length-1;explore('solution',P[q][1]+k)}
@@ -6408,7 +6408,7 @@ function labMove(seq){
 }
 function labGo(p,ix=lab.index){
  if(!lab)return
- if(ix===lab.index&&p===lab.ply+1&&lab.paths[ix][p-1])sound('move');lab.auto=false;lab.index=ix;lab.ply=Math.max(0,Math.min(p,lab.paths[ix].length));labDraw()
+ if(ix===lab.index&&Math.min(p,lab.paths[ix].length)>lab.ply)sound('move');lab.auto=false;lab.index=ix;lab.ply=Math.max(0,Math.min(p,lab.paths[ix].length));labDraw()
 }
 function labExit(){if(phoneLayout.matches)window.scrollTo(0,0);const d=lab.fen;closeLab();if(d)paintDrill();else draw()}
 function labDraw(){
@@ -6562,7 +6562,7 @@ async function cloudPush(){
 async function hostedGames(){
  try{
  const info=await (await fetch('./archive.json',{cache:'no-store'})).json()
- if(info.version&&info.version!=='stable4'&&location.search!=='?build='+encodeURIComponent(info.version)){
+ if(info.version&&info.version!=='replay5'&&location.search!=='?build='+encodeURIComponent(info.version)){
   if(mode===0){location.replace(location.pathname+'?build='+encodeURIComponent(info.version));return}
   if(!$('newBuild'))$('syncLabel').insertAdjacentHTML('afterend','<button id=newBuild>Новая версия</button>')
   $('newBuild').onclick=()=>location.replace(location.pathname+'?build='+encodeURIComponent(info.version))
@@ -6611,7 +6611,9 @@ function drillMove(move){
 function drillPosition(n){let ch=new Chess(item.fen);for(let u of item.moves.slice(0,n))ch.move(u);return ch}
 function drillBrowse(n){
  if(drillLock)return
- viewStep=Math.max(0,Math.min(step,n))
+ const targetStep=Math.max(0,Math.min(step,n))
+ if(targetStep>viewStep)sound('move')
+ viewStep=targetStep
  const C=drillPosition(viewStep),w=item.fen.split(' ')[1]==='w',ready=viewStep===step&&step<item.moves.length
  const legal=ready?C.moves({verbose:true}).map(m=>m.lan):[]
  board(C.fen().split(' ')[0],w,viewStep?item.moves[viewStep-1]:item.last||'',legal,C.turn()==='w',C.inCheck())
