@@ -1,4 +1,4 @@
-<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>vantanww • Рапид</title>
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>vantanww • Рапид и блиц</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#18382f;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial}main{max-width:1080px;margin:auto;padding:20px}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}strong{font-size:22px;letter-spacing:-.7px}button,select,input{font:inherit;border:none;border-radius:10px;background:#e6e9df;color:inherit;padding:10px 15px;cursor:pointer}button:hover{filter:brightness(.94)}.on,.primary{background:#194e40;color:white}section,article{background:#fffefa;border-radius:22px;padding:24px;margin-bottom:16px}section{background:#103e34;color:#fff;overflow:hidden}small,label{font-size:13px;color:#61766e}section small{color:#b7d6c8}h1,h2,h3,p{margin:0 0 12px}h1{font:normal 48px Georgia}h2{font:normal 31px Georgia}b{font-weight:650}a{color:#157356}section b{color:#c6ef89}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.play{grid-template-columns:1.35fr 1fr;align-items:start}.row{justify-content:space-between}.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:14px 0}.bar span{background:#368566}.bar span+span{background:#c8cbbb}.bar span:last-child{background:#db785e}.pill{display:inline-block;background:#eaf2db;border-radius:9px;padding:6px 10px;font-size:14px;margin-bottom:12px}.list{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:12px 0}.list button{padding:8px 0}.done{background:#bce39a;color:#163f32}.note{background:#f4f1e5;border-radius:12px;padding:14px;margin:14px 0}.chart{width:100%;display:block}.game{width:100%;background:transparent;border-bottom:1px solid #ddd;border-radius:0;text-align:left}.game:hover{background:#edf2e7}.moves{max-height:150px;overflow:auto;margin:12px 0}.moves button{padding:5px 8px;margin:2px;font-size:14px}.bad{color:#a63d23;background:#fae5db}select,input{max-width:100%}footer{font-size:13px;color:#62786c;margin-top:18px}button:disabled{opacity:.45}input[type=range]{width:100%;accent-color:#28735b;padding:0} @media(max-width:740px){main{padding:12px}.grid{grid-template-columns:1fr;gap:10px}article,section{padding:16px;margin-bottom:8px}nav button{padding:8px 10px}header{margin-bottom:14px}.board i{font-size:9px}h2{font-size:26px}.play article{order:2}.chart{height:120px}h1{font-size:38px}}
 .cg-wrap {
@@ -392,8 +392,8 @@ main:has(.training){padding:calc(6px + env(safe-area-inset-top)) 10px 0}
 .training .stage .whitefill{transition:height .18s ease-out}
 @media(max-width:740px){.training article[data-puzzle] .moves{height:86px}}
 @media(prefers-reduced-motion:reduce){.training .stage .whitefill{transition:none}}
-</style>
-<main><header><strong>♞ &nbsp;vantanww</strong><nav id=nav></nav></header><div class="row sync"><small id=syncLabel></small><nav><button id="cloudLabel" onclick="pairPanelOpen()">Прогресс</button><button onclick="updateGames()">Обновить</button><button id=audioBtn onclick="toggleAudio()"></button></nav></div><div id=app></div><footer>Chess.com · с 2 ноября 2026, МСК · Только рейтинговые партии 10+0 без Pegasonik. Рейтинг указан по архиву Chess.com. Оценки Stockfish 19 приблизительные, 8 500 узлов на позицию. <a href="https://github.com/lichess-org/chessground">Chessground 10.5.0</a> · GPLv3 · Фигуры Cburnett, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. · <a href="https://github.com/lichess-org/lila/tree/f2f1da8929/ui/puzzle/src">Lila Puzzle</a> · AGPLv3. Локальная адаптация. · <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 19 Lite</a> · GPLv3 · chess.js · Звук хода Lichess Standard.</footer></main>
+.formats{margin:0 0 14px;gap:6px;display:flex;align-items:center}.formats button,.formats select{font-size:15px;min-height:41px;padding:8px 14px}.formats select{margin-left:auto}@media(max-width:420px){.formats button,.formats select{font-size:13px;padding:8px}} </style>
+<main><header><strong>♞ &nbsp;vantanww</strong><nav id=nav></nav></header><div class="row sync"><small id=syncLabel></small><nav><button id="cloudLabel" onclick="pairPanelOpen()">Прогресс</button><button onclick="updateGames()">Обновить</button><button id=audioBtn onclick="toggleAudio()"></button></nav></div><div id=app></div><footer>Chess.com · МСК · Рейтинговые партии в блиц и рапид 10+0 без Pegasonik. Рейтинг указан по архиву Chess.com. Оценки Stockfish 19 приблизительные, 8 500 узлов на позицию. <a href="https://github.com/lichess-org/chessground">Chessground 10.5.0</a> · GPLv3 · Фигуры Cburnett, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. · <a href="https://github.com/lichess-org/lila/tree/f2f1da8929/ui/puzzle/src">Lila Puzzle</a> · AGPLv3. Локальная адаптация. · <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 19 Lite</a> · GPLv3 · chess.js · Звук хода Lichess Standard.</footer></main>
 <script>
 (() => {
   var __defProp = Object.defineProperty;
@@ -6162,24 +6162,65 @@ function boardTools(end){
  if(dock.childElementCount)A.append(dock)
 }
 function counts(a){return [1,0,-1].map(r=>a.filter(g=>g.r===r).length)}
+let blitz=false,clockFilter='',archiveReady=false
+function clockName(tc='600'){
+ const [base,inc='0']=tc.split('+')
+ return (+base%60===0?+base/60:base+' с')+'+'+inc
+}
+function labelGame(g){return (g.kind==='blitz'?'Блиц ':'Рапид ')+clockName(g.tc)}
+function inScope(g){return !!g&&((g.kind==='blitz')===blitz)&&(!blitz||!clockFilter||g.tc===clockFilter)}
+function byDate(a,b){return a.date.localeCompare(b.date)||a.i-b.i}
+function repliesHere(){
+ const urls=new Set(G.filter(inScope).map(g=>g.url))
+ return bank.filter(r=>urls.has(r.url))
+}
+function switchFormat(b,tc=''){
+ blitz=b;clockFilter=tc;span=0;status='';theme='';focusGame=-1;kind='';grade=0;level=0;onlyNew=false;filter='all'
+ try{localStorage.vantClock=JSON.stringify([b,tc])}catch{}
+ ;[home,library,archive,packs][mode]()
+}
+function formatBar(){
+ const timings=[...new Set(G.filter(g=>g.kind==='blitz').map(g=>g.tc))].sort((a,b)=>parseInt(a)-parseInt(b)||a.length-b.length)
+ return '<nav class=formats aria-label="Контроль времени">'+btn('Рапид 10+0','switchFormat(false)',!blitz?'on':'')+(timings.length?btn('Блиц','switchFormat(true)',blitz?'on':''):'<button disabled>Блиц · загрузка</button>')+(blitz?'<select aria-label="Контроль блица" onchange="switchFormat(true,this.value)"><option value="">Весь блиц</option>'+timings.map(tc=>'<option value="'+tc+'" '+(clockFilter===tc?'selected':'')+'>'+clockName(tc)+'</option>').join('')+'</select>':'')+'</nav>'
+}
+function acceptArchive(info){
+ const before=G.length
+ for(const [g,ps,rs] of info.items)if(g.i===G.length){G.push(g);P.push(...ps);if(rs)bank.push(...rs)}
+ if(!archiveReady&&G.some(g=>g.kind==='blitz')){
+  archiveReady=true
+  try{
+   const [b,tc]=JSON.parse(localStorage.vantClock||'[]')
+   if(b&&G.some(g=>g.kind==='blitz'&&(!tc||g.tc===tc))&&(mode===0||mode===2&&$('games')||mode===1&&!queue.length||mode===3&&!item)){blitz=true;clockFilter=tc}
+  }catch{}
+ }
+ if(G.length===before)return
+ if(mode===0)home()
+ else if(mode===1&&!queue.length)library()
+ else if(mode===2&&$('games'))archive()
+ else if(mode===3&&!item)packs()
+}
+function freshGame(g){return g.date.slice(0,10)>='2026-12-17'}
+
 function openRecent(i=-1){theme=status='';level=0;focusGame=i;status=i<0?'new':'one';library()}
 function home(){
  menu(0);focusGame=-1;if(status==='one')status=''
- const all=G.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.i-b.i),last=all.at(-1),r=last.rating,delta=r-all[0].rating,peak=Math.max(...all.map(g=>g.rating)),[w,d,l]=counts(all),n=G.length,last30=counts(all.slice(-30)),mates=all.filter(g=>g.res==='checkmated'),fast=mates.filter(g=>g.moves.filter(m=>m[4]!=null).at(-1)?.[4]>=300).length
- const news=P.filter(p=>p[0]>=135).length
- A.innerHTML='<section>'+row('<div><small>РАПИД · 10 + 0 · '+n+' ПАРТИЙ</small><h1>'+r+' <b style="font:18px Arial">'+(delta>=0?'+':'')+delta+'</b></h1></div><div>Пик &nbsp; <b>'+peak+'</b><br><small>'+last.date+' МСК</small></div>')+'<nav id=ranges></nav><div id=plot></div><div id=pick></div></section><article>'+row('<h2>Свежие задачи · '+news+'</h2>'+btn('К задачам →','openRecent()','primary'))+'<small>Из партий после 16 декабря 2026. Движок отбирает позиции с явным лучшим ходом.</small></article><article>'+row('<h2>'+(w+d/2)+' из '+n+' очков</h2><b>'+(100*(w+d/2)/n).toFixed(1)+'% очков · '+(100*w/n).toFixed(1)+'% побед</b>')+bar('',w,d,l)+'<small>Средний рейтинг соперника '+Math.round(all.reduce((s,g)=>s+g.opp,0)/n)+' · Последние 30 (В / Н / П) — '+last30.join(' / ')+'</small></article><div class=grid><article>'+bar('Белыми',...counts(all.filter(g=>g.w)))+bar('Чёрными',...counts(all.filter(g=>!g.w)))+'</article><article><h2>Защита короля</h2><p>В '+fast+' из '+mates.length+' поражений матом у тебя оставалось минимум пять минут.</p>'+btn('Тренировать защиту','theme=topics.find(t=>t.includes(\'Защита короля\'));status=\'\';level=0;library()','primary')+'</article></div><article><h3>План на 20 партий</h3>Перед игрой реши три задачи. На каждом ходу проверь шахи, взятия и угрозы с обеих сторон. После игры вернись к первой ошибке и попробуй свой вариант без подсказок. Цель — максимум два поражения матом с пятью минутами в запасе.</article>'
+ const all=G.filter(inScope).sort(byDate),last=all.at(-1),r=last.rating,delta=r-all[0].rating,peak=Math.max(...all.map(g=>g.rating)),[w,d,l]=counts(all),n=all.length,last30=counts(all.slice(-30)),mates=all.filter(g=>g.res==='checkmated'),fast=mates.filter(g=>g.moves.filter(m=>m[4]!=null).at(-1)?.[4]>=300).length
+ const recent=P.filter(p=>inScope(G[p[0]])&&freshGame(G[p[0]])).length
+ const news=recent||P.filter(p=>inScope(G[p[0]])).length
+ const goal=Math.ceil((r+1)/100)*100
+ A.innerHTML=formatBar()+'<section>'+row('<div><small>'+(blitz?'БЛИЦ'+(clockFilter?' · '+clockName(clockFilter):''):'РАПИД · 10+0')+' · '+n+' ПАРТИЙ</small><h1>'+r+' <b style="font:18px Arial">'+(delta>=0?'+':'')+delta+'</b></h1></div><div>Пик &nbsp; <b>'+peak+'</b><br><small>'+last.date+' МСК</small></div>')+'<nav id=ranges></nav><div id=plot></div><div id=pick></div></section><article>'+row('<h2>'+(recent?'Свежие задачи':'Задачи')+' · '+news+'</h2>'+btn('К задачам →',recent?'openRecent()':"status='';library()",'primary'))+'<small>'+(recent?'Из партий после 16 декабря 2026. ':'')+'Движок отбирает позиции с явным лучшим ходом.</small></article><article>'+row('<h2>'+(w+d/2)+' из '+n+' очков</h2><b>'+(100*(w+d/2)/n).toFixed(1)+'% очков · '+(100*w/n).toFixed(1)+'% побед</b>')+bar('',w,d,l)+'<small>Средний рейтинг соперника '+Math.round(all.reduce((s,g)=>s+g.opp,0)/n)+' · Последние '+Math.min(n,30)+' (В / Н / П) — '+last30.join(' / ')+'</small></article><div class=grid><article>'+bar('Белыми',...counts(all.filter(g=>g.w)))+bar('Чёрными',...counts(all.filter(g=>!g.w)))+'</article><article><h2>'+(blitz?'Игра на время':'Защита короля')+'</h2><p>'+(blitz?'Поражений по времени · '+all.filter(g=>g.res==='timeout').length+'<br>Поражений матом · '+mates.length:'В '+fast+' из '+mates.length+' поражений матом у тебя оставалось минимум пять минут.')+'</p>'+btn('Тренировать защиту','theme=topics.find(t=>t.includes(\'Защита короля\'));status=\'\';level=0;library()','primary')+'</article></div><article><h3>План на 20 партий</h3>Перед игрой реши три задачи. На каждом ходу проверь шахи, взятия и угрозы с обеих сторон. После игры вернись к первой ошибке и попробуй свой вариант без подсказок. '+(blitz?'Следи за часами и ищи самый опасный ответ соперника.':'Цель — максимум два поражения матом с пятью минутами в запасе.')+'</article>'
  window.series=all;plot(span);A.querySelector('section').insertAdjacentHTML('afterend',shortcuts())
 }
 function plot(size){
- span=size;let a=series.slice(-size),min=Math.min(700,...a.map(g=>g.rating))-12,max=Math.max(700,...a.map(g=>g.rating))+12
+ span=size;let a=series.slice(-size),target=blitz?Math.ceil((series.at(-1).rating+1)/100)*100:700,min=Math.min(target,...a.map(g=>g.rating))-12,max=Math.max(target,...a.map(g=>g.rating))+12
  const points=a.map((g,i)=>[8+i*984/Math.max(1,a.length-1),8+194*(max-g.rating)/(max-min)]),line=points.join(' ')
- $('ranges').innerHTML=[10,30,0].map(n=>btn(n||'Все','plot('+n+')',size===n?'selectedRange':'')).join('')+'<small>Пунктир · 700</small>'
- $('plot').innerHTML='<svg viewBox="0 0 1000 210" preserveAspectRatio="none" class=chart tabindex=0 aria-label="Рейтинг по партиям, выбор стрелками"><defs><linearGradient id=gr x2="0" y2="1"><stop stop-color="#bce688" stop-opacity=".38"/><stop offset="1" stop-color="#bce688" stop-opacity="0"/></linearGradient></defs><path d="M8 210 L'+line+' L992 210Z" fill="url(#gr)"/><path d="M0 '+(8+194*(max-700)/(max-min))+'H1000" stroke="#ddd" stroke-dasharray="5 6"/><polyline points="'+line+'" fill="none" stroke="#c6ef89" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><i id=mark></i><i id=spot></i>'
+ $('ranges').innerHTML=[10,30,0].map(n=>btn(n||'Все','plot('+n+')',size===n?'selectedRange':'')).join('')+'<small>Пунктир · '+target+'</small>'
+ $('plot').innerHTML='<svg viewBox="0 0 1000 210" preserveAspectRatio="none" class=chart tabindex=0 aria-label="Рейтинг по партиям, выбор стрелками"><defs><linearGradient id=gr x2="0" y2="1"><stop stop-color="#bce688" stop-opacity=".38"/><stop offset="1" stop-color="#bce688" stop-opacity="0"/></linearGradient></defs><path d="M8 210 L'+line+' L992 210Z" fill="url(#gr)"/><path d="M0 '+(8+194*(max-target)/(max-min))+'H1000" stroke="#ddd" stroke-dasharray="5 6"/><polyline points="'+line+'" fill="none" stroke="#c6ef89" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><i id=mark></i><i id=spot></i>'
  let svg=$('plot').firstChild
  function select(z){
  chosen=Math.min(a.length-1,Math.max(0,z));let g=a[chosen],p=points[chosen],i=series.indexOf(g),change=i?g.rating-series[i-1].rating:0,qs=P.filter(x=>x[0]===g.i).length
  $('mark').style.left=$('spot').style.left=p[0]/10+'%';$('spot').style.top=p[1]/2.1+'%'
- $('pick').innerHTML=row('<div><b>'+g.rating+' '+(i?'('+(change>0?'+':'')+change+')':'')+'</b> · '+result(g)+' · '+side(g)+'<br><small>'+g.date+' · '+g.name+' ('+g.opp+')</small></div><nav>'+btn('Разбор','game('+g.i+',0)')+(qs?btn('Задачи · '+qs,'openRecent('+g.i+')'):'')+'</nav>')
+ $('pick').innerHTML=row('<div><b>'+g.rating+' '+(i?'('+(change>0?'+':'')+change+')':'')+'</b> · '+result(g)+' · '+side(g)+'<br><small>'+g.date+' · '+clockName(g.tc)+' · '+g.name+' ('+g.opp+')</small></div><nav>'+btn('Разбор','game('+g.i+',0)')+(qs?btn('Задачи · '+qs,'openRecent('+g.i+')'):'')+'</nav>')
  }
  function pointer(e){let rect=svg.getBoundingClientRect();select(Math.round(((e.clientX-rect.left)/rect.width*1000-8)/984*(a.length-1)))}
  svg.onpointerdown=pointer;svg.onpointermove=e=>{if(e.buttons||e.pointerType==='touch')pointer(e)}
@@ -6204,10 +6245,10 @@ function board(f,w,last='',legal=[],turn=w,check=false){
 function mount(){cg?.destroy();cg=Chessground($('ground'),config)}
 function skinSet(v){skin=v;try{localStorage.vantanSkin=v}catch{}$('ground').parentElement.className='chessbox '+v}
 function skinMenu(){return '<select aria-label="Тема доски" onchange="skinSet(this.value)">'+['brown','blue','wood'].map((v,z)=>'<option value="'+v+'" '+(skin===v?'selected':'')+'>'+['Коричневая','Синяя','Дерево'][z]+'</option>').join('')+'</select>'}
-function matches(t=theme){return P.map((r,n)=>n).reverse().filter(n=>(!t||P[n][6]==t)&&(!level||P[n][7]==level)&&(!status||({new:P[n][0]>=135,one:P[n][0]===focusGame,miss:P[n][8],fresh:!done[n],again:retry[n],hit:!P[n][8]})[status]))}
+function matches(t=theme){return P.map((r,n)=>n).reverse().filter(n=>inScope(G[P[n][0]])&&(!t||P[n][6]==t)&&(!level||P[n][7]==level)&&(!status||({new:freshGame(G[P[n][0]]),one:P[n][0]===focusGame,miss:P[n][8],fresh:!done[n],again:retry[n],hit:!P[n][8]})[status]))}
 function library(){
- A.style.minHeight="";menu(1);queue=[];let ns=matches()
- A.innerHTML=shortcuts()+'<section>'+row('<div><small>ЛИЧНАЯ ТРЕНИРОВКА · '+new Set(P.map(r=>r[0])).size+' ПАРТИЙ</small><h2>Решено '+Object.keys(done).length+' из '+P.length+'</h2></div>'+btn('Повторить · '+Object.keys(retry).length,'status="again";theme="";level=0;library()'.replaceAll('"',"'")) )+'<div class=meter><div style="width:'+100*Object.keys(done).length/P.length+'%"></div></div>Упущенные ходы · '+P.filter(r=>r[8]).length+' &nbsp; Удачные ходы · '+P.filter(r=>!r[8]).length+'</section>'+
+ A.style.minHeight="";menu(1);queue=[];let ns=matches(),scope=P.map((r,n)=>n).filter(n=>inScope(G[P[n][0]]))
+ A.innerHTML=formatBar()+shortcuts()+'<section>'+row('<div><small>ЛИЧНАЯ ТРЕНИРОВКА · '+new Set(scope.map(n=>P[n][0])).size+' ПАРТИЙ</small><h2>Решено '+scope.filter(i=>done[i]).length+' из '+scope.length+'</h2></div>'+btn('Повторить · '+scope.filter(i=>retry[i]).length,'status="again";theme="";level=0;library()'.replaceAll('"',"'")) )+'<div class=meter><div style="width:'+100*scope.filter(i=>done[i]).length/(scope.length||1)+'%"></div></div>Упущенные ходы · '+scope.filter(i=>P[i][8]).length+' &nbsp; Удачные ходы · '+scope.filter(i=>!P[i][8]).length+'</section>'+
  '<article><div class=row><nav>'+levels.map((s,n)=>btn(s,'level='+n+';library()',level==n?'on':'')).join('')+'</nav><select aria-label="Выбор позиций" onchange="status=this.value;library()">'+[['','Все позиции'],['new','Свежие задачи'],...(focusGame>=0?[['one','Выбранная партия']]:[]),['miss','Упущенные ходы'],['hit','Удачные ходы'],['fresh','Нерешённые'],['again','На повторение']].map(([v,s])=>'<option value="'+v+'" '+(v==status?'selected':'')+'>'+s+'</option>').join('')+'</select></div><div class=topics>'+['',...topics].map((t,i)=>{let a=matches(t),c=a.filter(n=>done[n]).length;return btn('<b>'+(t||'Все темы')+'</b><br><span>'+c+' / '+a.length+' решено</span><div class=meter><div style="width:'+100*c/(a.length||1)+'%"></div></div>',"theme="+(i?'topics['+(i-1)+']':"''")+";library()",theme==t?'on':'')}).join('')+'</div>'+row(ns.length?btn('Начать · '+ns.length,'startSet()','primary')+btn('Вперемешку','startSet(true)'):'Нет позиций с такими фильтрами.' )+'<p><small>Сложность ориентировочная. Учитываются длина варианта, заметность хода и необходимость расчёта. После ошибки, подсказки или просмотра решения задача попадёт на повторение до чистого решения.</small></p><details><summary>Выбрать номер задачи</summary><div class=list>'+ns.map(n=>btn(n+1,'startSet(false,'+n+')',done[n]?'done':'')).join('')+'</div></details></article>'
 }
 function startSet(shuffle=false,n){queue=matches().sort((a,b)=>Number(!!done[a])-Number(!!done[b])||P[a][7]-P[b][7]);if(shuffle)for(let z=queue.length-1;z>0;z--){let w=Math.floor(Math.random()*(z+1));[queue[z],queue[w]]=[queue[w],queue[z]]}if(n!=null){let pos=queue.indexOf(n);queue=queue.slice(pos).concat(queue.slice(0,pos))}if(queue.length)task(queue[0])}
@@ -6324,16 +6365,16 @@ function draw(msg=''){
  let comparison=end?'<div class=compare>'+btn('<span>Твой ход в партии</span><b>'+num(h)+' '+m[1]+' &nbsp; '+fmt(actual)+'</b>',"explore('played',"+(h+1)+")",real?'on':'')+btn('<span>Решение</span><b>'+num(h)+' '+S[0][2]+' &nbsp; '+fmt(ev[0])+'</b>',"explore('solution',"+(h+1)+")",real?'':'on')+'</div><small>Оценки после ходов с твоей стороны. Выбери вариант для просмотра. В начале задачи зелёная стрелка показывает решение, красная — отличающийся ход из партии.</small>':''
  let action=end?'<h2>'+(real?'Ход из партии':shown?'Решение':helped?'Решено с помощью':'Верно!')+'</h2>'+btn('Анализировать позицию','analyze()','primary analyze')+comparison+'<div class=note>'+why+'</div>'+row(btn('Повторить','task(q)')+btn(pos+1<queue.length?'Дальше →':'К темам','next()','primary')):busy?'<div class=note>'+msg+'</div>':'<h2>'+t+'</h2><div class=note>'+(msg||'Найди лучший ход. Ты играешь '+(g.w?'белыми.':'чёрными.'))+'</div>'+row(btn('Подсказка','flag();draw(k?\'Проверь фигуру на \'+P[q][5][k][1].slice(0,2):P[q][3])')+btn('Решение','reveal()'))
  let prior=document.querySelector('.whitefill')?.getBoundingClientRect().height,old=$('ground'),box=old?.parentNode,prev=cg
- A.innerHTML=row(btn('‹ К темам','library()')+'<b>№ '+(q+1)+' · '+levels[d]+'</b><small>'+(pos+1)+' / '+queue.length+'</small>')+'<div class="grid play training"><div>'+row('<b>'+(intro?'Ход соперника':here?'Твой ход':real?'Партия':offset<0?'До задачи':'Решение')+' · '+label+'</b>'+(end?'<b>'+fmt(score)+'</b>':'<small>'+g.name+'</small>'))+'<div class=stage>'+(end?gauge(score,g.w):'')+board(fen,g.w,last,here?S[k][3]:[],turn,cursor>0&&/[+#]$/.test(san(cursor-1)))+'</div><div class=controls>'+navs+btn('↻','if(!busy){flipped=!flipped;draw()}')+skinMenu()+'</div><small>← → &nbsp; Просмотр ходов · F &nbsp; Перевернуть доску</small></div><article>'+action+'<div class=moves>'+moves+'</div>'+row(btn(end?'Начало задачи':'К задаче',"explore(branch,"+(end?h:h+k)+")")+link(g))+(pos+1<queue.length&&!end&&!busy?'<p>'+btn('Пропустить →','next()')+'</p>':'')+'<small>'+g.name+' · '+g.date+'<br>'+(end?'В партии ты потратил '+m[3]+' с · '+result(g)+'<br>Stockfish 19 · 120 000 узлов для сравнения первых ходов.':'')+'</small></article></div>'
+ A.innerHTML=row(btn('‹ К темам','library()')+'<b>№ '+(q+1)+' · '+levels[d]+'</b><small>'+(pos+1)+' / '+queue.length+'</small>')+'<div class="grid play training"><div>'+row('<b>'+(intro?'Ход соперника':here?'Твой ход':real?'Партия':offset<0?'До задачи':'Решение')+' · '+label+'</b>'+(end?'<b>'+fmt(score)+'</b>':'<small>'+g.name+'</small>'))+'<div class=stage>'+(end?gauge(score,g.w):'')+board(fen,g.w,last,here?S[k][3]:[],turn,cursor>0&&/[+#]$/.test(san(cursor-1)))+'</div><div class=controls>'+navs+btn('↻','if(!busy){flipped=!flipped;draw()}')+skinMenu()+'</div><small>← → &nbsp; Просмотр ходов · F &nbsp; Перевернуть доску</small></div><article>'+action+'<div class=moves>'+moves+'</div>'+row(btn(end?'Начало задачи':'К задаче',"explore(branch,"+(end?h:h+k)+")")+link(g))+(pos+1<queue.length&&!end&&!busy?'<p>'+btn('Пропустить →','next()')+'</p>':'')+'<small>'+g.name+' · '+labelGame(g)+' · '+g.date+'<br>'+(end?'В партии ты потратил '+m[3]+' с · '+result(g)+'<br>Stockfish 19 · 120 000 узлов для сравнения первых ходов.':'')+'</small></article></div>'
  A.querySelector('.training article').dataset.puzzle=stateKey
  boardTools(end)
  if(old&&prev&&box&&box.classList.contains('chessbox')){ $('ground').replaceWith(old);cg.cancelMove();cg.setShapes([]);cg.set(config)}else mount()
  updateReview()
 }
-function archive(){menu(2);sel='';A.innerHTML='<article><h2>Архив партий</h2>'+row('<input id=find placeholder="Имя соперника" oninput="query=this.value;list()"><select id=fil onchange="filter=this.value;list()"><option value=all>Все результаты</option><option value=-1>Поражения</option><option value=1>Победы</option><option value=0>Ничьи</option></select>')+'<div id=games></div></article>';$('find').value=query;$('fil').value=filter;list()}
-function list(){$('games').innerHTML=G.slice().reverse().filter(g=>(filter=='all'||g.r==filter)&&g.name.toLowerCase().includes(query.toLowerCase())).map(g=>btn(row('<span>'+g.name+' · '+g.opp+'</span><b>'+result(g)+'</b>')+row('<small>'+g.date+' · '+side(g)+'</small><small>Ошибки · '+g.errors.length+'</small>'),'game('+g.i+',0)','game')).join('')||'Нет совпадений'}
+function archive(){menu(2);sel='';A.innerHTML=formatBar()+'<article><h2>Архив партий</h2>'+row('<input id=find placeholder="Имя соперника" oninput="query=this.value;list()"><select id=fil onchange="filter=this.value;list()"><option value=all>Все результаты</option><option value=-1>Поражения</option><option value=1>Победы</option><option value=0>Ничьи</option></select>')+'<div id=games></div></article>';$('find').value=query;$('fil').value=filter;list()}
+function list(){$('games').innerHTML=G.filter(inScope).sort(byDate).reverse().filter(g=>(filter=='all'||g.r==filter)&&g.name.toLowerCase().includes(query.toLowerCase())).map(g=>btn(row('<span>'+g.name+' · '+g.opp+'</span><b>'+result(g)+'</b>')+row('<small>'+g.date+' · '+clockName(g.tc)+' · '+side(g)+'</small><small>Ошибки · '+g.errors.length+'</small>'),'game('+g.i+',0)','game')).join('')||'Нет совпадений'}
 function game(i,h){if(mode===2&&i===idx&&h!==j&&G[i].moves[h-1])sound(G[i].moves[h-1][1]);menu(2);sel='';idx=i;let g=G[i],M=g.moves,n=M.length-1;j=Math.min(n,Math.max(0,h));let m=M[j],e=m[5],val=Math.abs(e)>9000?(e>0?'+':'−')+'M'+(10000-Math.abs(e)):(e/100).toFixed(2)
-A.innerHTML='<div class="grid play"><div>'+row('<b>'+side(g)+' · '+g.rating+' против '+g.name+' · '+g.opp+'</b><small>'+result(g)+'</small>')+board(m[0],g.w,j?M[j-1][2]:'',[],j%2===0,j>0&&/[+#]$/.test(M[j-1][1]))+'<input aria-label="Ход" type=range min=0 max='+n+' value='+j+' onchange="game(idx,+this.value)">'+row(btn('⏮','game(idx,0)')+btn('←','game(idx,j-1)')+'<small>'+j+' / '+n+'</small>'+btn('→','game(idx,j+1)')+btn('⏭','game(idx,'+n+')'))+'</div><article>'+row(btn('← Архив','archive()')+link(g))+'<p><small>'+g.date+' · МСК</small></p><h3>'+(j==n?'Конец партии':num(j)+' '+m[1]+(m[3]!=null?' · '+m[3]+' с':''))+'</h3><small>Оценка для тебя до хода &nbsp; '+val+'</small>'+(m[6]?'<details><summary>Ход Stockfish</summary><b>'+m[6]+'</b></details>':'')+'<div class=moves>'+M.slice(0,n).map((x,z)=>btn(num(z)+' '+x[1],'game(idx,'+z+')',z==j?'on':g.errors.includes(z)?'bad':'')).join('')+'</div><small>Переход к крупной ошибке</small><div class=moves>'+(g.errors.map(z=>btn(num(z)+' '+M[z][1],'game(idx,'+z+')','bad')).join('')||'Нет отмеченных ходов')+'</div></article></div>'
+A.innerHTML='<div class="grid play"><div>'+row('<b>'+side(g)+' · '+g.rating+' против '+g.name+' · '+g.opp+'</b><small>'+result(g)+'</small>')+board(m[0],g.w,j?M[j-1][2]:'',[],j%2===0,j>0&&/[+#]$/.test(M[j-1][1]))+'<input aria-label="Ход" type=range min=0 max='+n+' value='+j+' onchange="game(idx,+this.value)">'+row(btn('⏮','game(idx,0)')+btn('←','game(idx,j-1)')+'<small>'+j+' / '+n+'</small>'+btn('→','game(idx,j+1)')+btn('⏭','game(idx,'+n+')'))+'</div><article>'+row(btn('← Архив','archive()')+link(g))+'<p><small>'+g.date+' · '+labelGame(g)+' · МСК</small></p><h3>'+(j==n?'Конец партии':num(j)+' '+m[1]+(m[3]!=null?' · '+m[3]+' с':''))+'</h3><small>Оценка для тебя до хода &nbsp; '+val+'</small>'+(m[6]?'<details><summary>Ход Stockfish</summary><b>'+m[6]+'</b></details>':'')+'<div class=moves>'+M.slice(0,n).map((x,z)=>btn(num(z)+' '+x[1],'game(idx,'+z+')',z==j?'on':g.errors.includes(z)?'bad':'')).join('')+'</div><small>Переход к крупной ошибке</small><div class=moves>'+(g.errors.map(z=>btn(num(z)+' '+M[z][1],'game(idx,'+z+')','bad')).join('')||'Нет отмеченных ходов')+'</div></article></div>'
 mount();let active=document.querySelector('.moves .on');if(active)active.parentNode.scrollTop=active.offsetTop-40}
 
 let lab=null,worker=null,wasmURL,jsURL,thinking=null,pending=null,delay,replyTimer
@@ -6596,14 +6637,12 @@ async function cloudPush(){
 async function hostedGames(){
  try{
  const info=await (await fetch('./archive.json',{cache:'no-store'})).json()
- if(info.version&&info.version!=='ambient6'&&location.search!=='?build='+encodeURIComponent(info.version)){
+ if(info.version&&info.version!=='blitz7'&&location.search!=='?build='+encodeURIComponent(info.version)){
   if(mode===0){location.replace(location.pathname+'?build='+encodeURIComponent(info.version));return}
   if(!$('newBuild'))$('syncLabel').insertAdjacentHTML('afterend','<button id=newBuild>Новая версия</button>')
   $('newBuild').onclick=()=>location.replace(location.pathname+'?build='+encodeURIComponent(info.version))
  }
- const prev=G.length
- for(const [g,ps,rs] of info.items)if(g.i===G.length){G.push(g);P.push(...ps);if(rs)bank.push(...rs)}
- if(prev!==G.length&&mode===0)home()
+ acceptArchive(info)
  $('syncLabel').textContent=G.length+' партий · '+(P.length+bank.length)+' задач · '+info.checked+' МСК'
  }catch{$('syncLabel').textContent='Не удалось обновить архив'}
  cloudPush()
@@ -6616,11 +6655,11 @@ function packs(src=pack,pg=0){
  A.style.minHeight="";pageNo=pg
  menu(3);item=null;drillLock=false
  if(src!==pack){pack=src;grade=0;kind='';onlyNew=false}
- const all=bank.filter(r=>r.source===pack),themes=[...new Set(all.map(r=>r.theme))]
+ const all=repliesHere().filter(r=>r.source===pack),themes=[...new Set(all.map(r=>r.theme))]
  pool=all.filter(r=>(!kind||kind===r.theme)&&(!grade||grade===r.level)&&(!onlyNew||!marks[r.id]))
  deck=pool.slice(pg*20,pg*20+20)
  const n=all.filter(r=>marks[r.id]).length
- A.innerHTML='<section><small>ТРЕНИРОВКА · '+n+' / '+all.length+'</small><h2>'+pack+'</h2>'+(pack==='Ответ соперника'?'Сначала увидишь свой ход из партии. Найди сильнейший ответ за соперника.':'Решай до конца варианта. Соперник отвечает автоматически.')+'<div class=meter><div style="width:'+100*n/all.length+'%"></div></div></section><article><nav>'+levels.map((l,z)=>btn(l,'grade='+z+';packs()',grade===z?'on':'')).join('')+'</nav><div class=topics>'+['',...themes].map((t,z)=>btn((t||'Все темы')+' · '+all.filter(r=>(!t||r.theme===t)&&(!grade||grade===r.level)&&(!onlyNew||!marks[r.id])).length,"kind='"+t+"';packs()",t===kind?'on':'')).join('')+'</div>'+row(btn('Нерешённые','onlyNew=!onlyNew;packs()',onlyNew?'on':'')+(deck.length?btn('Вперемешку · '+Math.min(20,pool.length),'beginDrills()','primary'):'Нет задач с такими фильтрами'))+(deck.length?'<br>'+row(btn('←','packs(pack,Math.max(0,pageNo-1))')+'<label>Серия <input aria-label="Номер серии" style="width:82px" type=number min=1 max='+Math.ceil(pool.length/20)+' value='+(pg+1)+' onchange="packs(pack,Math.min(Math.ceil(pool.length/20)-1,Math.max(0,Math.floor(+this.value)-1)))"> из '+Math.ceil(pool.length/20)+'</label>'+btn('→','packs(pack,Math.min(Math.ceil(pool.length/20)-1,pageNo+1))'))+btn('Начать серию','exercise(0)','primary'):'')+'<div class=list>'+deck.map((r,z)=>btn(all.indexOf(r)+1,'exercise('+z+')',marks[r.id]?'done':'')).join('')+'</div></article>'
+ A.innerHTML=formatBar()+'<section><small>ТРЕНИРОВКА · '+n+' / '+all.length+'</small><h2>'+pack+'</h2>'+(pack==='Ответ соперника'?'Сначала увидишь свой ход из партии. Найди сильнейший ответ за соперника.':'Решай до конца варианта. Соперник отвечает автоматически.')+'<div class=meter><div style="width:'+100*n/all.length+'%"></div></div></section><article><nav>'+levels.map((l,z)=>btn(l,'grade='+z+';packs()',grade===z?'on':'')).join('')+'</nav><div class=topics>'+['',...themes].map((t,z)=>btn((t||'Все темы')+' · '+all.filter(r=>(!t||r.theme===t)&&(!grade||grade===r.level)&&(!onlyNew||!marks[r.id])).length,"kind='"+t+"';packs()",t===kind?'on':'')).join('')+'</div>'+row(btn('Нерешённые','onlyNew=!onlyNew;packs()',onlyNew?'on':'')+(deck.length?btn('Вперемешку · '+Math.min(20,pool.length),'beginDrills()','primary'):'Нет задач с такими фильтрами'))+(deck.length?'<br>'+row(btn('←','packs(pack,Math.max(0,pageNo-1))')+'<label>Серия <input aria-label="Номер серии" style="width:82px" type=number min=1 max='+Math.ceil(pool.length/20)+' value='+(pg+1)+' onchange="packs(pack,Math.min(Math.ceil(pool.length/20)-1,Math.max(0,Math.floor(+this.value)-1)))"> из '+Math.ceil(pool.length/20)+'</label>'+btn('→','packs(pack,Math.min(Math.ceil(pool.length/20)-1,pageNo+1))'))+btn('Начать серию','exercise(0)','primary'):'')+'<div class=list>'+deck.map((r,z)=>btn(all.indexOf(r)+1,'exercise('+z+')',marks[r.id]?'done':'')).join('')+'</div></article>'
  window.scrollTo(0,0)
 }
 function beginDrills(){deck=pool.slice();for(let j=deck.length-1;j>0;j--){let z=Math.floor(Math.random()*(j+1));[deck[j],deck[z]]=[deck[z],deck[j]]}deck.sort((a,b)=>Number(!!marks[a.id])-Number(!!marks[b.id]));deck=deck.slice(0,20);exercise(0)}
@@ -6677,7 +6716,7 @@ function drillLab(){if(phoneLayout.matches)window.scrollTo(0,0);
  labDraw()
 }
 
-function shortcuts(){return '<article class=shortcuts>'+row('<div><h3>Ответ соперника</h3><small>Найди лучший ответ на свой ход · '+bank.length+' позиций</small></div>'+btn('Тренироваться →','packs()','primary'))+'</article>'}
+function shortcuts(){return '<article class=shortcuts>'+row('<div><h3>Ответ соперника</h3><small>Найди лучший ответ на свой ход · '+repliesHere().length+' позиций</small></div>'+btn('Тренироваться →','packs()','primary'))+'</article>'}
 audioLabel();home();updateGames();setInterval(()=>{if(!document.hidden&&sessionKey)cloudPush()},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudPush()});setInterval(()=>{if(!document.hidden)updateGames()},300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateGames()})
 </script><!--                     GNU AFFERO GENERAL PUBLIC LICENSE
                        Version 3, 19 November 2007

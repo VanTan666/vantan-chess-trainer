@@ -17,7 +17,7 @@ def analyze(g,i):
  w=g['white']['username'].lower()=='vantanww'
  a,b=(g['white'],g['black']) if w else (g['black'],g['white'])
  assert a['username'].lower()=='vantanww' and re.fullmatch('[A-Za-z0-9_-]+',b['username'])
- B=p.board();M=[];t=600;P=[];errors=[];Q=[]
+ B=p.board();M=[];t,inc=map(int,(g['time_control']+'+0').split('+')[:2]);P=[];errors=[];Q=[]
  e=chess.engine.SimpleEngine.popen_uci('/usr/games/stockfish')
  def score(B,n=8500):
   if B.is_game_over():return (-10000 if B.is_checkmate() else 0)*(1 if B.turn==w else -1),''
@@ -25,7 +25,7 @@ def analyze(g,i):
  try:
   for node in p.mainline():
    m=node.move;c=node.clock() if B.turn==w else None
-   M.append([B.board_fen(),B.san(m),m.uci(),round(t-c,1) if c!=None else None,c,*score(B)])
+   M.append([B.board_fen(),B.san(m),m.uci(),max(0,round(t+inc-c,1)) if c!=None else None,c,*score(B)])
    if c!=None:t=c
    B.push(m)
   M.append([B.board_fen(),None,None,None,None,*score(B)])
@@ -68,13 +68,13 @@ def analyze(g,i):
    elif not miss:why+='В партии ты нашёл этот ход.'
    P.append([i,j,theme,hint,why,S,theme,d,miss,[actual,ev]])
  finally:e.quit()
- return [dict(i=i,w=w,name=b['username'],rating=a['rating'],opp=b['rating'],res=a['result'],other=b['result'],url=g['url'],date=str(datetime.datetime.fromtimestamp(g['end_time'],tz))[:16],moves=M,errors=errors,r=1 if a['result']=='win' else -1 if b['result']=='win' else 0),P]
+ return [dict(i=i,w=w,tc=g['time_control'],kind=g['time_class'],name=b['username'],rating=a['rating'],opp=b['rating'],res=a['result'],other=b['result'],url=g['url'],date=str(datetime.datetime.fromtimestamp(g['end_time'],tz))[:16],moves=M,errors=errors,r=1 if a['result']=='win' else -1 if b['result']=='win' else 0),P]
 def sync():
  try:
-  months=[s[-7:] for s in fetch('archives')['archives'] if re.fullmatch(r'.*/\d{4}/\d{2}',s) and s[-7:]>= (data[-1][0]['date'][:7].replace('-','/') if data else '2026/12')]
+  months=[s[-7:] for s in fetch('archives')['archives'] if re.fullmatch(r'.*/\d{4}/\d{2}',s) and s[-7:]>= (max(r[0]['date'] for r in data)[:7].replace('-','/') if data else '2026/12')]
   for month in months:
    for g in sorted(fetch(month)['games'],key=lambda x:x['end_time']):
-    if g['url'] in urls or not re.fullmatch(r'https://www.chess.com/game/live/\d+',g['url']) or not g['rated'] or g['time_control']!='600' or g['rules']!='chess' or 'pegasonik' in g['pgn'].lower():continue
+    if g['url'] in urls or not re.fullmatch(r'https://www.chess.com/game/live/\d+',g['url']) or not g['rated'] or (g['time_control']!='600' and g['time_class']!='blitz') or g['rules']!='chess' or 'pegasonik' in g['pgn'].lower():continue
     item=analyze(g,135+len(data))
     engine=chess.engine.SimpleEngine.popen_uci('/usr/games/stockfish')
     try:item.append(solve(item[0],engine))
