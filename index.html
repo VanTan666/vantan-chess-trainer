@@ -6081,18 +6081,52 @@ let span=0,chosen=-1,focusGame=-1,syncing=false,activeSound=true
 const clips={"Move": "data:audio/mpeg;base64,SUQzAwAAAAAAc1RJVDIAAAAZAAAAV29vZGVuIHBpZWNlIC0gc2hhcnAgaGl0VFhYWAAAACgAAABDb3B5cmlnaHQAQ29weXJpZ2h0IDIwMDAsIFNvdW5kZG9ncy5jb21UWFhYAAAAFAAAAFNvZnR3YXJlAEF3QysrIHYyLjH/+5DEAAAAAAAAAAAAAAAAAAAAAABYaW5nAAAADwAAAAkAAAl2AA0NDQ0NDQ0NDQ0NGhoaGhoaGhoaGhpqampqampqampqapiYmJiYmJiYmJiYs7Ozs7Ozs7Ozs7POzs7Ozs7Ozs7OzuXl5eXl5eXl5eXl8vLy8vLy8vLy8vL//////////////wAAAFBMQU1FMy4xMDAEuQAAAAAAAAAAFSAkBIVBAAHgAAAJdlcVHFwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/+xDEAAPAAAH+AAAAIAAAP8AAAARpJyyJ2uyIEQh5znPaRkYJgDAGAcEw2KwvBYOHjKeeeynnj8RYtiuIsWB4PD+e7p/shhhlCAfk556VPPb1G4NhLQWKj8B8FfAvIzh5cz7/Uv0X///7EMQpg8AAAf4AAAAgAAA/wAAABP/oz6D89TV0lAAEDLBIRGG0ag6AAoAcYAAEJhPBkGMgUoYoobZiUpDGCSBCYIIDZmUDwG0CpKbSaD5mLn7BYBoBAWGbuP+YiYOZqqnfGNOOoHEA//uwxFMAC4ElGbSVAAQWp+WrPcIAwSAzTwmN5UI3NDjUogTQTkYabCGSepg8Nix0MCCMycRGbs3nJGX0Mki0wyAVhDUIrrEQTEQMZuwxpjyRcxeGTB4PAwfWSWbSWC4NQ+gwwWBmUO/HG8iEPBATUg7TNGIMMQ2Z66SV0lay2aenFLKlfFzIfgpzE63n97aRDVpsNQrfefjhhnrmUN3lpoB1ro4S9gfLzwxK7LolDUDSzmedBew/e76YiuIEe+PWZf3Ufn3eZAhKiX0k1ZyemMIgAAAnZ/8DEZO0YyRDJAvA1Q0TkQzKhOFgyzjJAj0WRuLbF2kFgsMAbwapODKigRZozLF0nzAyMS0QhAhvkNPGyBiQ0yWVpiRFFJRkamCjZ2NkUUUVF1A2OFZA+yJ1kUKLqKZaL9I+bGCRq5qbIPa2kcQQdBRgcTdqi7XTqZNBTponDI4lpspNkklKW1u2iiadmsXMJggAyz3UAUge4yDAyA5Q6hI5EkiWk6OAQDLmRDclsTsrxalEYg7yxHVHZLwOC6KvIhM5KvKeRFMENKqRTmGgUi+xmMkb8GQWTRSokMHEAIWagJ1iZsvOOs79I/VuLxaSu9UiMi/5wj/L/BKDFAmO1x8gYowXvvYwZF7EjCDfYFKmCKOhCAJMNDZBCjwGAMigSkYcx5GYAkq45Jp5ad5p69jIyZAik/jplRqMoqxNyPKoi9RYYWsQ83arDq6CNQjCw+GSeJhqUdExFd7vF38+s0jdyzQ1y/a1t+tN/H6/5Yw5ixsYQhAVR2v3+jAOIho4DCNjGQFDWnBc6bDQ19pCoDWSxWWL+dkJCFI1MKX/+4DE0IASST9DXZiAIcam57WEjiQbxI1RywYDCE6wbTqJXUlGtszGdE86o1tLYknPm36EpnnM4ffDXrN2+E8aetQsSmbwMlIiDaJpZgrKHf/QHiTfv928ZAB8eNiHGrebQIUkMTKdgt0W1R5TJhyVtTgeISSDYE6o4kDKxE8kmWijApLwokBEJL0xN0SGEjApLLO3OgmIhmM71V1ZwabpRt1Rm/f5bfqwPrd//9o5Tr/+UBzEkeId9voBVJnCwBI7whQrZEvShMOOUWmSjUyftoEfisNSl4JQxoaXLq9zEAi0qWZnMp3Im5vH+2Ha5qs9L/sNd1G////9t//QTr7P9FV4ZkmIh32+YAACIKWJLJuzhNIsIQeLLNcLUgVTdYq/oNTZESgUFtQORTjrdeBykM3SSZqrtjKhFEaMpXflLf/Htl////6Pp///+vb///aIrBbiEMIjSJ7ROgFX+lKih46ISAYFCeVxlMgTbP/7UMT6gA5hNzWssQ7hm5fmPYSZ1ErXK1Xp5yBIbZqdkZZse2b///9/////LjG/+2//bf//+qxqdvmHQ9+ly5QK0AABOwWlOwoIc8ZAUoGXieMSqyn/+tKzrmBs9FkknpI7dv/6G1b/6f/t///8dWX/q2Eb8rMAUmoCJhXo9H//9OX//////////Xm//wxMQU1FMy4xMDCqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+1DE6wBMGO8nrBhRYTmUZT2DCiSqqqpMQU1FMy4xMDCqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//tAxPCASk1TJ+wkTWEFrGKxgxVAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+xDE9wDG7WsTKYBagGIw4hQgCjiqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/7EMTWA8AAAf4AAAAgAAA0gAAABKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"}
 try{activeSound=localStorage.vantanAudio!=='off'}catch{}
 const phoneLayout=matchMedia('(max-width:740px)')
-let playingSounds=new Set()
-function sound(san){
- if(!san||san==='error'||!activeSound)return
- const audio=new Audio(clips.Move)
- audio.volume=.62;playingSounds.add(audio)
- const clear=()=>playingSounds.delete(audio)
- audio.onended=audio.onerror=clear
- audio.play().catch(clear)
+let playingSounds=new Set(),boardContext,boardClip,boardGain,audioEpoch=0
+function prepareBoardAudio(){
+ if(!activeSound||document.hidden)return
+ try{
+  if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient'
+ }catch{}
+ try{
+  if(!boardContext||boardContext.state==='closed'){
+   boardContext=new (window.AudioContext||window.webkitAudioContext)()
+   boardGain=boardContext.createGain()
+   boardGain.gain.value=.62
+   boardGain.connect(boardContext.destination)
+   const bytes=Uint8Array.from(atob(clips.Move.split(',')[1]),c=>c.charCodeAt(0))
+   boardClip=boardContext.decodeAudioData(bytes.buffer).catch(()=>null)
+  }
+  if(boardContext.state!=='running')return boardContext.resume().catch(()=>{})
+ }catch{}
+}
+function primeBoard(e){
+ if(!activeSound||e.target.closest?.('.soundSwitch,#audioBtn'))return
+ if(!boardContext||boardContext.state!=='running')prepareBoardAudio()
+}
+for(const event of ['touchend','pointerup','keydown','click'])document.addEventListener(event,primeBoard,{capture:true,passive:true})
+function silenceBoard(){
+ audioEpoch++
+ for(const a of playingSounds){try{a.stop()}catch{}}
+ playingSounds.clear()
+ if(boardContext?.state==='running')boardContext.suspend().catch(()=>{})
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silenceBoard()})
+async function sound(san){
+ if(!san||san==='error'||!activeSound||document.hidden)return
+ const epoch=audioEpoch
+ const resumed=prepareBoardAudio()
+ const buffer=await boardClip
+ if(resumed)await resumed
+ if(!buffer||!activeSound||epoch!==audioEpoch||document.hidden||boardContext.state!=='running')return
+ const source=boardContext.createBufferSource()
+ source.buffer=buffer;source.connect(boardGain)
+ source.onended=()=>{playingSounds.delete(source);source.disconnect()}
+ playingSounds.add(source);source.start()
 }
 function toggleAudio(){
  activeSound=!activeSound
- if(!activeSound){for(const a of playingSounds)a.pause();playingSounds.clear()}
+ if(!activeSound)silenceBoard()
+ else prepareBoardAudio()
  try{localStorage.vantanAudio=activeSound?'on':'off'}catch{}
  audioLabel()
 }
@@ -6562,7 +6596,7 @@ async function cloudPush(){
 async function hostedGames(){
  try{
  const info=await (await fetch('./archive.json',{cache:'no-store'})).json()
- if(info.version&&info.version!=='replay5'&&location.search!=='?build='+encodeURIComponent(info.version)){
+ if(info.version&&info.version!=='ambient6'&&location.search!=='?build='+encodeURIComponent(info.version)){
   if(mode===0){location.replace(location.pathname+'?build='+encodeURIComponent(info.version));return}
   if(!$('newBuild'))$('syncLabel').insertAdjacentHTML('afterend','<button id=newBuild>Новая версия</button>')
   $('newBuild').onclick=()=>location.replace(location.pathname+'?build='+encodeURIComponent(info.version))
