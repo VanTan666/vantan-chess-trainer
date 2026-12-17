@@ -6861,7 +6861,10 @@ function previewGame(g){
  const reason=last[1].endsWith('#')?'Мат':g.res==='timeout'||g.other==='timeout'?'Время истекло':g.res==='resigned'||g.other==='resigned'?'Сдача':''
  A.innerHTML='<div class=preGame><div class=preBoard>'+who(false)+board(g.moves.at(-1)[0],g.w,last[2],[],n%2===0,/[+#]$/.test(last[1]))+who(true)+'</div><article><button onclick="singlePage()">‹ К выбору партии</button><p class=eyebrow>ФИНАЛЬНАЯ ПОЗИЦИЯ</p><h2>'+(winner?'Победил '+winner:res==='1/2-1/2'?'Ничья':'Результат не указан')+'</h2><p>'+[res==='Без результата'?'':res,reason,g.tc?clockName(g.tc):g.standalone?'':clockName(),g.date?.slice(0,10)].filter(Boolean).join(' · ')+'</p><div class=row><small>Последний ход</small><strong>'+num(n-1)+' '+last[1]+'</strong></div><p><small>Stockfish проверит по два варианта на ход на этом устройстве. Расчёт можно остановить.</small></p><progress id=fullProgress hidden></progress><p id=fullStatus role=status></p><button class=primary id=fullReport>Отчёт о партии</button><button id=lastReport hidden>Открыть готовый отчёт</button></article></div>'
  config.viewOnly=true;mount();scrollTo(0,0)
- const open=()=>game(g.i,0,false,true)
+ const open=finished=>{
+  game(g.i,0,false,true)
+  if(finished===true)reviewStep(n,true)
+ }
  $('lastReport').hidden=!reviewCache.has(g.url)&&!localStorage['full3.'+g.url]
  $('lastReport').onclick=open
  $('fullReport').onclick=()=>fullReport(g,open)
@@ -6869,6 +6872,15 @@ function previewGame(g){
 async function fullReport(g,open){
  if(deepJob){deepJob.abort();return}
  const task=deepJob=new AbortController(),bar=$('fullProgress'),msg=$('fullStatus'),button=$('fullReport')
+ const boardView=cg,card=button.closest('article'),label=card.querySelector('.row small'),notation=card.querySelector('strong'),heading=card.querySelector('.eyebrow')
+ const last=g.moves.length-1
+ function display(h){
+  const prev=g.moves[h-1],uci=prev?.[2]
+  boardView.set({fen:g.moves[h][0],turnColor:h%2?'black':'white',lastMove:uci?[uci.slice(0,2),uci.slice(2,4)]:undefined,check:!!prev&&/[+#]$/.test(prev[1]),animation:{enabled:h>0&&!reduced.matches,duration:145}})
+  heading.textContent=h===last?'ФИНАЛЬНАЯ ПОЗИЦИЯ':'АНАЛИЗ ПАРТИИ'
+  label.textContent=h===last?'Последний ход':'Ход '+h+' / '+last
+  notation.textContent=prev?num(h-1)+' '+prev[1]:'Начало'
+ }
  let engine
  try{
   button.textContent='Остановить';bar.hidden=false;bar.max=g.moves.length;bar.value=0
@@ -6876,6 +6888,8 @@ async function fullReport(g,open){
   const c=new Chess(),data=[]
   for(let h=0;h<g.moves.length;h++){
    task.signal.throwIfAborted()
+   display(h)
+   const start=performance.now()
    msg.textContent='Позиция '+(h+1)+' из '+bar.max+' · '+Math.round(100*h/bar.max)+'%'
    const lines=c.isGameOver()?[]:await engine.score(c.fen(),100000)
    data.push(lines)
@@ -6886,12 +6900,15 @@ async function fullReport(g,open){
    }
    if(g.moves[h][2])c.move(g.moves[h][2])
    bar.value=h+1
+   if(h===last)msg.textContent='Анализ завершён · 100%'
+   const delay=(h===last?750:h===0?550:340)-(performance.now()-start)
+   if(delay>0)await new Promise(resolve=>setTimeout(resolve,delay))
   }
   task.signal.throwIfAborted()
   gradeIndex.delete(g.url);reviewCache.set(g.url,data)
   try{localStorage['full3.'+g.url]=JSON.stringify(data)}catch{}
-  open()
- }catch(e){msg.textContent=task.signal.aborted?'Анализ остановлен.':e.message}
+  open(true)
+ }catch(e){if(button.isConnected&&cg===boardView)display(last);msg.textContent=task.signal.aborted?'Анализ остановлен.':e.message}
  finally{engine?.stop();if(deepJob===task)deepJob=null;button.textContent='Отчёт о партии';bar.hidden=true}
 }
 
@@ -6960,7 +6977,7 @@ function sourceNumbers(g){
 }
 function watchReport(){
  if(j===report.list.length&&$('movesTab').classList.contains('on')){rvTab(0);reviewStep(0,true);return}
- rvTab(1);reviewStep(j>=report.list.length?0:j+1)
+ rvTab(1);reviewStep(j>=report.list.length?1:j+1)
  if(phoneLayout.matches)scrollTo(0,0)
 }
 function freeSetup(c,callback){
@@ -7516,7 +7533,7 @@ async function hostedGames(){
  if(!original||job)return
  try{
  const info=await (await fetch('./archive.json',{cache:'no-store'})).json()
- if(info.version&&info.version!=='report3'&&info.version!=='report2'&&info.version!=='report1'&&info.version!=='profiles1'&&info.version!=='blitz7'&&location.search!=='?build='+encodeURIComponent(info.version)){
+ if(info.version&&info.version!=='report4'&&info.version!=='report3'&&info.version!=='report2'&&info.version!=='report1'&&info.version!=='profiles1'&&info.version!=='blitz7'&&location.search!=='?build='+encodeURIComponent(info.version)){
   if(mode===0){location.replace(location.pathname+'?build='+encodeURIComponent(info.version));return}
   if(!$('newBuild'))$('syncLabel').insertAdjacentHTML('afterend','<button id=newBuild>Новая версия</button>')
   $('newBuild').onclick=()=>location.replace(location.pathname+'?build='+encodeURIComponent(info.version))
