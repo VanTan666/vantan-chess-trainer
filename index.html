@@ -660,6 +660,64 @@ header:before{padding-left:12px}
 .sync button{font-size:12px;padding:7px 5px}
 .sync nav{justify-content:space-between;width:100%}
 }
+</style><style>main:has(.hub, .preGame)>.sync{display:none}
+.hubHead{margin:18px 0 24px}.hubHead h2{font-size:30px}
+.hub,.preGame{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;align-items:start}
+.hub article{margin:0;width:100%;padding:24px;min-width:0}
+.hub h3{margin:0;font-size:21px;overflow-wrap:anywhere}
+.hub .single p,.preGame p{color:#bdc4b8}
+.hub .single textarea{min-height:240px}
+.hubFilters{display:flex;gap:8px;margin:18px 0 6px}
+.hubFilters input{min-width:0;flex:1;background:#272b26;font-size:16px}
+.hubFilters select{font-size:14px}
+#hubList{margin-bottom:16px}
+.hubGame{display:flex;gap:10px;width:100%;text-align:left;align-items:center;padding:12px 0;border-radius:0;background:transparent;border-bottom:1px solid var(--line);font-size:14px}
+.hubSide{font-size:23px;border-radius:7px;min-width:35px;text-align:center}
+.hubName{display:grid;min-width:0;flex:1}
+.hubName b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.hubName small{font-weight:400}
+.hubGame>span:last-child{font-size:21px;color:var(--mute)}
+#readMonth{background:transparent;color:var(--mint);width:100%;margin-top:10px;font-size:14px}
+.preGame{max-width:1060px;margin:12px auto;grid-template-columns:minmax(0,min(60%,calc(100dvh - 155px))) minmax(320px,1fr)}
+.preGame .rplayer{margin:0}.preGame article{overflow-wrap:anywhere;margin-top:48px}
+.preGame .eyebrow{margin-top:28px;font-size:12px;letter-spacing:1.4px;color:var(--mint);font-weight:bold}
+.preGame .row{padding:10px 0;margin:18px 0;border-block:1px solid var(--line)}
+#fullProgress,#fullReport,#lastReport{width:100%;accent-color:var(--mint)}
+#fullReport,#lastReport{padding:14px;margin-top:8px}
+.preBoard .chessbox{margin:0}
+.preBoard cg-board{background:conic-gradient(#5997a9 25%,#f4efe3 0 50%,#5997a9 0 75%,#f4efe3 0) 0 0/25% 25%!important}
+#pvReport{font-size:13px;color:#cdd7c6;padding:8px;background:#272e23;border-radius:8px}
+#pvReport b{color:var(--mint);margin-right:8px}
+@media(max-width:850px){
+.hub,.preGame{display:flex;flex-direction:column;gap:14px}
+.hub article,.preGame article{width:100%;margin:0;padding:16px}
+.preBoard{width:100%;max-width:54dvh;align-self:center}
+.hubHead h2{font-size:25px}.hubFilters select{max-width:43%;padding:9px}
+.hubGame{padding:9px 0;gap:7px;font-size:12px}.hubName b{font-size:14px}.hubName small{font-size:11px}
+.hub .single textarea{min-height:130px}
+.preGame .eyebrow{margin:12px 0 6px}
+.preGame .row{margin:6px 0}.preGame .rplayer{height:34px}
+.preGame article p{margin-bottom:5px}
+.preGame article{display:flex;flex-direction:column}
+.preGame article>button:first-child{align-self:start;padding:6px 10px}
+.preGame h2{margin-bottom:4px}
+.hubJump{margin-bottom:12px;display:flex;gap:8px}
+}
+@media(min-width:851px){.hubJump{display:none}}
+@media(max-width:850px){
+ main:has(.preGame) header{display:none}
+ .preGame{margin:0;gap:6px}
+ .preBoard{max-width:min(100%,calc(100dvh - 370px))}
+ .preGame article{padding:12px 16px}
+ .preGame .eyebrow{display:none}
+ .preGame h2{margin-top:10px;font-size:21px}
+ .preGame .row{padding:5px 0}
+ .preGame article p:empty{display:none}
+ .preGame article small{font-size:12px}
+ #fullReport{padding:12px}
+ #pvReport{width:100%;order:1}
+}
+@media(max-height:620px){.preBoard{min-width:min(100%,260px)}}
 </style><main><header><button id=profileBtn onclick="profiles()">♞ Профили</button><nav id=nav></nav></header><div class="row sync"><small id=syncLabel></small><nav><button id="cloudLabel" onclick="pairPanelOpen()">Прогресс</button><button onclick="imports()">Обновить архив</button><button id=audioBtn onclick="toggleAudio()"></button></nav></div><div id=app></div><footer><details><summary>Об оценках и лицензиях</summary>Chess.com · МСК · Рейтинговые партии в блиц и рапид. Рейтинг указан по архиву Chess.com. Оценки Stockfish 19 приблизительные, глубина зависит от режима. <a href="https://github.com/lichess-org/chessground">Chessground 10.5.0</a> · GPLv3 · Фигуры Cburnett, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. · <a href="https://github.com/lichess-org/lila/tree/f2f1da8929/ui/puzzle/src">Lila Puzzle</a> · AGPLv3. Локальная адаптация. · <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 19 Lite</a> · GPLv3 · chess.js · Звук хода Lichess Standard.</details></footer></main>
 <script>
 (() => {
@@ -6489,6 +6547,7 @@ function acceptArchive(info){
   }catch{}
  }
  if(G.length===before)return
+ if($('hubList'))hubPage()
  if(mode===0)home()
  else if(mode===1&&!queue.length)library()
  else if(mode===2&&$('games'))archive()
@@ -6682,7 +6741,7 @@ async function list(){
   let ply=0
   if(gradeFilter!==''){
    if(!gradeIndex.has(g.url)){
-    const data=reviewCache.get(g.url)||JSON.parse(localStorage['deep2.'+g.url]||'null')
+    const data=reviewCache.get(g.url)||JSON.parse(localStorage['full3.'+g.url]||localStorage['deep2.'+g.url]||'null')
     gradeIndex.set(g.url,classify(g,data).list.map(r=>r.k))
    }
    if(i%4===0){
@@ -6730,22 +6789,130 @@ function offered(c,m){
  })
 }
 let single=null,singleJob=null
+let pageGames=0,kindGames='',findGames='',draftPGN='',hubOrigin=false
+const extraGames=new Map()
+let monthQueue=null,readingGames=false
+function hubPage(){
+ const el=$('hubList')
+ if(!el)return
+ const stored=new Set(G.map(g=>g.url))
+ const games=G.concat([...extraGames.values()].filter(g=>!stored.has(g.url))).filter(g=>(!kindGames||(g.kind||'rapid')===kindGames)&&g.name.toLowerCase().includes(findGames.trim().toLowerCase())).sort(byDate).reverse()
+ const total=Math.max(1,Math.ceil(games.length/6))
+ pageGames=Math.min(pageGames,total-1)
+ const slice=games.slice(pageGames*6,pageGames*6+6)
+ el.innerHTML=slice.map((g,i)=>'<button class=hubGame data-index="'+i+'"><span class="hubSide side'+(g.w?0:1)+'">'+(g.w?'♔':'♚')+'</span><span class=hubName><b>'+g.name+' <small>'+g.opp+'</small></b><small>'+labelGame(g)+' · '+g.date.slice(0,10).split('-').reverse().join('.')+'</small></span><b class="outcome'+g.r+'">'+result(g)+'</b><span>›</span></button>').join('')||'<p>'+(readingGames?'Загрузка…':'Нет подходящих партий')+'</p>'
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  const g=slice[+b.dataset.index]
+  if(g.raw)runSingle(g.raw);else previewGame(g)
+ })
+ $('hubPage').textContent=(pageGames+1)+' / '+total
+ $('hubPrev').disabled=!pageGames
+ $('hubNext').disabled=pageGames===total-1
+ $('hubCount').textContent=games.length+' партий'
+ $('readMonth').disabled=readingGames
+ $('readMonth').hidden=monthQueue?.length===0
+ $('readMonth').textContent=readingGames?'Получаю партии…':'Загрузить ещё с Chess.com'
+}
+async function moreGames(){
+ if(readingGames||!player)return
+ readingGames=true;hubPage()
+ try{
+  if(!monthQueue)monthQueue=(await publicData(player+'/games/archives')).archives.map(u=>u.slice(-7)).reverse()
+  for(let n=0;n<4&&monthQueue.length;n++){
+   const month=monthQueue[0],before=extraGames.size
+   const {games}=await publicData(player+'/games/'+month)
+   const known=new Set(G.map(x=>x.url))
+   for(const g of games){
+    if(known.has(g.url)||!g.rated||!['rapid','blitz'].includes(g.time_class)||g.rules!=='chess'||!/^https:\/\/www\.chess\.com\/game\/live\/\d+$/.test(g.url))continue
+    const w=g.white.username.toLowerCase()===player,me=w?g.white:g.black,other=w?g.black:g.white
+    if(!validNick(other.username.toLowerCase())||me.username.toLowerCase()!==player||original&&other.username.toLowerCase()==='pegasonik'||!/^\d+(\+\d+)?$/.test(g.time_control))continue
+    extraGames.set(g.url,{url:g.url,w,name:other.username,opp:+other.rating,raw:g,i:g.end_time,kind:g.time_class,tc:g.time_control,r:me.result==='win'?1:other.result==='win'?-1:0,date:new Date((g.end_time+10800)*1000).toISOString().slice(0,16).replace('T',' ')})
+   }
+   monthQueue.shift()
+   if(extraGames.size>before||G.length&&n===0)break
+  }
+  if($('hubNotice'))$('hubNotice').textContent=''
+ }catch{if($('hubNotice'))$('hubNotice').textContent='Chess.com недоступен. Можно открыть PGN.'}
+ finally{readingGames=false;hubPage()}
+}
+function hubInit(){
+ $('sourceGame').value=draftPGN
+ $('sourceGame').oninput=e=>draftPGN=e.target.value
+ if(!player)return
+ $('hubSearch').value=findGames;$('hubKind').value=kindGames
+ $('hubSearch').oninput=e=>{findGames=e.target.value;pageGames=0;hubPage()}
+ $('hubKind').onchange=e=>{kindGames=e.target.value;pageGames=0;hubPage()}
+ $('hubPrev').onclick=()=>{pageGames--;hubPage()}
+ $('hubNext').onclick=()=>{pageGames++;hubPage()}
+ $('readMonth').onclick=moreGames
+ hubPage()
+ if(!monthQueue)moreGames()
+}
+function hubMarkup(){
+ return '<div class=hubHead><h2>Разобрать партию</h2></div><div class=hub><article class=hubArchive><div class=row><h3>'+(player||'Партии профиля')+'</h3><small id=hubCount></small></div>'+(player?'<div class=hubFilters><input id=hubSearch placeholder="Найти соперника" aria-label="Соперник"><select id=hubKind aria-label="Контроль времени"><option value="">Все партии</option><option value=rapid>Рапид</option><option value=blitz>Блиц</option></select></div><div id=hubList></div><div class=row><button id=hubPrev aria-label="Предыдущая страница">←</button><small id=hubPage></small><button id=hubNext aria-label="Следующая страница">→</button></div><button id=readMonth></button><small id=hubNotice></small>':'<p>Добавь ник Chess.com, чтобы выбирать партии из своего архива.</p>'+btn('Выбрать профиль','profiles()'))+'</article>'
+}
+function previewGame(g){
+ menu(4);hubOrigin=true
+ const white=g.w?(g.me||player):g.name,black=g.w?g.name:(g.me||player)
+ const res=g.resultText||(g.r===0?'1/2-1/2':(g.r===1)===g.w?'1-0':'0-1')
+ const winner=res==='1-0'?white:res==='0-1'?black:''
+ const last=g.moves.at(-2),n=g.moves.length-1
+ const who=me=>'<div class=rplayer><span class="side'+(me===g.w?0:1)+'">'+(me===g.w?'♔':'♚')+'</span><b>'+(me?(g.me||player):g.name)+'</b><small>'+(me?g.rating:g.opp)+'</small></div>'
+ const reason=last[1].endsWith('#')?'Мат':g.res==='timeout'||g.other==='timeout'?'Время истекло':g.res==='resigned'||g.other==='resigned'?'Сдача':''
+ A.innerHTML='<div class=preGame><div class=preBoard>'+who(false)+board(g.moves.at(-1)[0],g.w,last[2],[],n%2===0,/[+#]$/.test(last[1]))+who(true)+'</div><article><button onclick="singlePage()">‹ К выбору партии</button><p class=eyebrow>ФИНАЛЬНАЯ ПОЗИЦИЯ</p><h2>'+(winner?'Победил '+winner:res==='1/2-1/2'?'Ничья':'Результат не указан')+'</h2><p>'+[res==='Без результата'?'':res,reason,g.tc?clockName(g.tc):g.standalone?'':clockName(),g.date?.slice(0,10)].filter(Boolean).join(' · ')+'</p><div class=row><small>Последний ход</small><strong>'+num(n-1)+' '+last[1]+'</strong></div><p><small>Stockfish проверит по два варианта на ход на этом устройстве. Расчёт можно остановить.</small></p><progress id=fullProgress hidden></progress><p id=fullStatus role=status></p><button class=primary id=fullReport>Отчёт о партии</button><button id=lastReport hidden>Открыть готовый отчёт</button></article></div>'
+ config.viewOnly=true;mount();scrollTo(0,0)
+ const open=()=>game(g.i,0,false,true)
+ $('lastReport').hidden=!reviewCache.has(g.url)&&!localStorage['full3.'+g.url]
+ $('lastReport').onclick=open
+ $('fullReport').onclick=()=>fullReport(g,open)
+}
+async function fullReport(g,open){
+ if(deepJob){deepJob.abort();return}
+ const task=deepJob=new AbortController(),bar=$('fullProgress'),msg=$('fullStatus'),button=$('fullReport')
+ let engine
+ try{
+  button.textContent='Остановить';bar.hidden=false;bar.max=g.moves.length;bar.value=0
+  engine=batchEngine(task.signal)
+  const c=new Chess(),data=[]
+  for(let h=0;h<g.moves.length;h++){
+   task.signal.throwIfAborted()
+   msg.textContent='Позиция '+(h+1)+' из '+bar.max+' · '+Math.round(100*h/bar.max)+'%'
+   const lines=c.isGameOver()?[]:await engine.score(c.fen(),100000)
+   data.push(lines)
+   if(g.standalone){
+    const [score,u]=lines[0]||[c.isCheckmate()?-10000:0,null]
+    g.moves[h][5]=((h%2===0)===g.w?score:-score)
+    g.moves[h][6]=u?c.moves({verbose:true}).find(m=>m.lan===u)?.san:''
+   }
+   if(g.moves[h][2])c.move(g.moves[h][2])
+   bar.value=h+1
+  }
+  task.signal.throwIfAborted()
+  gradeIndex.delete(g.url);reviewCache.set(g.url,data)
+  try{localStorage['full3.'+g.url]=JSON.stringify(data)}catch{}
+  open()
+ }catch(e){msg.textContent=task.signal.aborted?'Анализ остановлен.':e.message}
+ finally{engine?.stop();if(deepJob===task)deepJob=null;button.textContent='Отчёт о партии';bar.hidden=true}
+}
+
 function singlePage(){
  menu(4);A.style.minHeight=''
- A.innerHTML='<article class=single><small>АНАЛИЗ ПАРТИИ</small><h2>Разобрать партию</h2><p>Вставь ссылку на завершённую партию Chess.com или Lichess либо загрузи одну партию в формате PGN.</p><textarea id=sourceGame autocapitalize=off spellcheck=false placeholder="https://lichess.org/…&#10;или 1. e4 e5 2. Nf3 …"></textarea><div class=row><label class=fileButton>Открыть PGN<input hidden type=file id=pgnFile accept=".pgn,.txt"></label><button class=primary id=runSingle>Анализировать</button></div><p id=singleStatus role=status></p><progress id=singleProgress hidden></progress><small>Stockfish работает на этом устройстве. Партия не добавится в архив профиля.</small></article>'
- $('pgnFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>1000000){$('singleStatus').textContent='Выбери файл с одной партией до 1 МБ.';return}$('sourceGame').value=await f.text()}
- $('runSingle').onclick=runSingle
+ A.innerHTML=hubMarkup()+'<article class=single id=hubImport><h3>PGN или ссылка</h3><p>Вставь ссылку на завершённую партию Chess.com или Lichess либо загрузи одну партию в формате PGN.</p><textarea id=sourceGame autocapitalize=off spellcheck=false placeholder="https://lichess.org/…&#10;или 1. e4 e5 2. Nf3 …"></textarea><div class=row><label class=fileButton>Открыть PGN<input hidden type=file id=pgnFile accept=".pgn,.txt"></label><button class=primary id=runSingle>Открыть партию</button></div><p id=singleStatus role=status></p><progress id=singleProgress hidden></progress><small>Stockfish работает на этом устройстве. Партия не добавится в архив профиля.</small></article></div>'
+ $('pgnFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>1000000){$('singleStatus').textContent='Выбери файл с одной партией до 1 МБ.';return}$('sourceGame').value=draftPGN=await f.text()}
+ $('runSingle').onclick=()=>runSingle()
+ A.querySelector('.hubHead').insertAdjacentHTML('beforeend','<div class=hubJump><button onclick="document.querySelector(\'.hubArchive\').scrollIntoView()">Мои партии</button><button onclick="document.getElementById(\'hubImport\').scrollIntoView()">PGN или ссылка ↓</button></div>')
+ hubInit()
  scrollTo(0,0)
 }
-async function runSingle(){
+async function runSingle(raw){
  if(singleJob){singleJob.abort();return}
- const input=$('sourceGame').value.trim(),status=$('singleStatus'),bar=$('singleProgress'),button=$('runSingle')
+ const input=raw?.pgn||$('sourceGame').value.trim(),status=$('singleStatus'),bar=$('singleProgress'),button=$('runSingle')
  if(!input){status.textContent='Вставь ссылку или текст PGN.';return}
  const controller=singleJob=new AbortController(),signal=controller.signal
  let engine
  try{
   button.textContent='Остановить';status.textContent='Читаю партию…'
-  let text=input,url='',accuracies
+  let text=input,url=raw?.url||'',accuracies=raw?.accuracies
   if(/^https?:\/\//i.test(input)){
    const u=new URL(input),host=u.hostname.replace(/^www\./,'')
    const li=u.pathname.match(/^\/(?:game\/|analysis\/)?([\w-]{8})(?:[\w-]{4})?(?:\/(?:white|black))?\/?$/)
@@ -6758,7 +6925,7 @@ async function runSingle(){
    }else if(host==='chess.com'&&cc){
     url='https://www.chess.com/game/live/'+cc[1]
     const known=G.find(g=>g.url===url)
-    if(known){game(known.i,0);return}
+    if(known){previewGame(known);return}
     const meta=await publicData('live/'+cc[1],signal),name=meta.White.toLowerCase(),month=meta.Date.slice(0,7).replace('.','/')
     if(!validNick(name))throw Error('Не найден игрок.')
     const {games}=await publicData(name+'/games/'+month,signal)
@@ -6779,19 +6946,13 @@ async function runSingle(){
   const g={i:-1,standalone:true,w,url:url||'pgn-'+hash,me:w?white:black,name:w?black:white,opp:Number(w?tags.BlackElo:tags.WhiteElo)||'—',rating:Number(w?tags.WhiteElo:tags.BlackElo)||'—',resultText:['1-0','0-1','1/2-1/2'].includes(tags.Result)?tags.Result:'Без результата',tc:/^\d+(\+\d+)?$/.test(tags.TimeControl)?tags.TimeControl:null,moves:[],accuracies}
   const times=[...text.matchAll(/\[%clk (\d+):(\d+):([\d.]+)\]/g)].map(m=>3600*m[1]+60*m[2]+Number(m[3]))
   if(times.length===line.length)g.loadedClocks=times
-  bar.hidden=false;bar.max=line.length+1;bar.value=0
-  engine=batchEngine(signal)
-  for(const [h,fen] of [...line.map(m=>m.before),c.fen()].entries()){
-   signal.throwIfAborted()
-   status.textContent='Stockfish · позиция '+(h+1)+' из '+bar.max
-   const b=new Chess(fen),m=line[h]
-   const [score,uci]=b.isGameOver()?[b.isCheckmate()?-10000:0,null]:(await engine.score(fen,8500))[0]
-   g.moves.push([fen.split(' ')[0],m?.san,m?.lan,null,null,(h%2===0)===w?score:-score,uci?b.move(uci).san:''])
-   bar.value=h+1
-  }
-  single=g;game(-1,0)
+  g.moves=line.map(m=>[m.before.split(' ')[0],m.san,m.lan,null,null,0,''])
+  g.moves.push([c.fen().split(' ')[0],null,null,null,null,c.isCheckmate()?(c.turn()===(w?'w':'b')?-10000:10000):0,''])
+  if(c.isCheckmate())g.resultText=c.turn()==='w'?'0-1':'1-0'
+  else if(c.isDraw())g.resultText='1/2-1/2'
+  single=g;previewGame(g)
  }catch(e){status.textContent=signal.aborted?'Анализ остановлен.':e.message+' Можно загрузить PGN вручную.'}
- finally{engine?.stop();if(controller===singleJob)singleJob=null;bar.hidden=true;button.textContent='Анализировать'}
+ finally{engine?.stop();if(controller===singleJob)singleJob=null;bar.hidden=true;button.textContent='Открыть партию'}
 }
 function sourceNumbers(g){
  const a=g.accuracies||JSON.parse(localStorage['accuracy3.'+g.url]||'null')
@@ -6853,9 +7014,9 @@ function puzzleExplanation(){
  return explainMove(c.move(S[0][1]))
 }
 
-let report,deepJob
+let report,deepJob=null
 function classify(g,extra){
- const c=new Chess(),list=[],series=[g.moves[0][5]*(g.w?1:-1)],acc=[[],[]],names=[]
+ const c=new Chess(),list=[],series=[extra?.[0]?.[0]?.[0]??g.moves[0][5]*(g.w?1:-1)],acc=[[],[]],names=[]
  for(let h=0;h<g.moves.length-1;h++){
   const row=g.moves[h],white=h%2===0,sign=white===g.w?1:-1
   const before=extra?.[h]?.[0]?.[0]??row[5]*sign,after=extra?.[h+1]?.[0]?-extra[h+1][0][0]:g.moves[h+1][5]*sign
@@ -6873,7 +7034,7 @@ function classify(g,extra){
   list.push({k,m,best,loss,own,before,after,white,h})
   series.push(after*(white?1:-1))
  }
- return {g,list,series,deep:!!extra,accuracy:acc.map(a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):'—')}
+ return {g,list,series,extra,deep:!!extra,accuracy:acc.map(a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):'—')}
 }
 function scoreText(v){return Math.abs(v)>=9999.9?'Мат':Math.abs(v)>9000?(v<0?'−':'')+'M'+(10000-Math.abs(v)):(v>0?'+':'')+(v/100).toFixed(2)}
 function reviewGraph(){
@@ -6947,6 +7108,16 @@ function reviewStep(p,quiet=false){
   const text=m.san.endsWith('#')?'Мат.':k===0?'Жертва на '+m.to+' сохраняет позицию.':k===1?'Сильный ход в критический момент.':k===3?'Знакомая дебютная позиция.':k>=7?(own?'Потеряно ':'Соперник потерял ')+Math.round(r.loss)+' п. п. шансов.':m.captured?subject+(own?' забираешь ':' забирает ')+({p:'пешку',n:'коня',b:'слона',r:'ладью',q:'ферзя'}[m.captured])+' на '+m.to+'.':m.san.endsWith('+')?'Шах королю.':best===m.san?'Первый выбор Stockfish.':'Оценка за белых '+scoreText(before*(r.white?1:-1))+' → '+scoreText(v)+'.'
   msg=text+(best&&best!==m.san?' <button class=alternative onclick="showBetter()">Показать '+best+'</button>':'')+(k>=7&&m.after&&g.moves[j][6]?' Ответ — '+g.moves[j][6]+'.':'')
  }
+ $('pvReport')?.remove()
+ const variants=report.extra?.[j]
+ if(variants?.[0]?.[2]){
+  const lines=variants.map(([score,uci,pv])=>{
+   const pos=new Chess(r?r.m.after:undefined),names=[]
+   for(const u of pv){try{names.push((pos.turn()==='w'?pos.moveNumber()+'. ':names.length?'':pos.moveNumber()+'… ')+pos.move(u).san)}catch{break}}
+   return '<div><b>'+scoreText(score*(j%2?-1:1))+'</b>'+names.join(' ')+'</div>'
+  })
+  $('coach').insertAdjacentHTML('afterend','<div id=pvReport>'+lines.join('')+'</div>')
+ }
  $('coach').innerHTML=symbol+'<div><b>'+title+'</b><p>'+msg+'</p></div><strong title="Оценка за белых">'+scoreText(v)+'</strong>'
  highlightReview()
 }
@@ -6975,15 +7146,19 @@ async function refine(){
  }catch(e){if(!job.signal.aborted)button.textContent='Повторить расчёт'}
  finally{if(job.signal.aborted)button.textContent='Уточнить оценку';engine.stop();deepJob=null}
 }
-function game(i,h,reopen=false){
+function game(i,h,reopen=false,fromHub=false){
  if(!reopen&&$('rvBody')&&idx===i){reviewStep(h);return}
- menu(2);A.style.minHeight='';idx=i;j=h
- const g=i===-1?single:G[i],extra=reviewCache.get(g.url)||JSON.parse(localStorage['deep2.'+g.url]||'null')
+ if(!reopen)hubOrigin=fromHub;menu(hubOrigin?4:2);A.style.minHeight='';idx=i;j=h
+ const g=i===-1?single:G[i],extra=reviewCache.get(g.url)||JSON.parse(localStorage['full3.'+g.url]||localStorage['deep2.'+g.url]||'null')
+ if(g.standalone&&extra)for(let h=0;h<extra.length;h++){
+  const line=extra[h]?.[0]
+  if(line)g.moves[h][5]=line[0]*((h%2===0)===g.w?1:-1)
+ }
  report=classify(g,extra)
  A.innerHTML='<div class=rv><div class=rvLeft>'+rvPlayer(false)+'<div class=rvStage><div id=rvMeter><div id=rvFill></div></div>'+board(g.moves[0][0],g.w)+'<div id=rvMark></div></div>'+rvPlayer(true)+'</div>'+
- '<aside class=rvPanel><div class=rvTop>'+(g.standalone?btn('‹ Анализ','singlePage()'):btn('‹ Партии','archive()'))+'<b>Отчёт о партии</b>'+btn('↻','flipReview()')+'</div><div id=coach></div><div id=rvPlot>'+reviewGraph()+'</div>'+
+ '<aside class=rvPanel><div class=rvTop>'+(hubOrigin||g.standalone?btn('‹ Анализ','singlePage()'):btn('‹ Партии','archive()'))+'<b>Отчёт о партии</b>'+btn('↻','flipReview()')+'</div><div id=coach></div><div id=rvPlot>'+reviewGraph()+'</div>'+
  '<nav class=rvTabs><button id=statsTab onclick="rvTab(0)">Сводка</button><button id=movesTab onclick="rvTab(1)">Ходы</button></nav><div id=rvBody></div>'+
- '<div class=rvTools>'+(extra?'<small>✓ 24 тыс. узлов</small>':'<button id=refine onclick="refine()">Уточнить оценку</button>')+btn('Свободный анализ','reviewLab()')+'<button id=watch class=primary onclick="watchReport()">Смотреть отчёт →</button>'+'</div></aside>'+
+ '<div class=rvTools>'+(extra?'<small>✓ '+(extra[0]?.[0]?.[2]?100:24)+' тыс. узлов</small>':'<button id=refine onclick="refine()">Уточнить оценку</button>')+btn('Свободный анализ','reviewLab()')+'<button id=watch class=primary onclick="watchReport()">Смотреть отчёт →</button>'+'</div></aside>'+
  '<nav class=rvNav>'+btn('⇤','reviewStep(0)')+'<button aria-label="Назад" id=rvPrev onclick="reviewStep(j-1)">‹</button><b id=rvCount></b><button aria-label="Вперёд" id=rvNext onclick="reviewStep(j+1)">›</button>'+btn('⇥','reviewStep(report.list.length)')+'</nav></div>'+
  '<details class=method><summary>Как считаются оценки</summary><p>Оценки Stockfish показаны за белых. Точность Chess.com берётся из публичного архива и округляется до десятых. Классы ходов рассчитывает Tempo. При её отсутствии показываем оценку Tempo — среднее по ходам от 100 × exp(−потеря / 18). Потеря — падение шансов в процентных пунктах по логистической шкале с шагом 250 сантипешек. Первый выбор движка получает 100. Уточнение запускает один поток на устройстве и сравнивает два варианта. Бриллиантовый ход требует жертвы фигуры или качества без существенного ухудшения позиции. В быстром режиме учитываем принятые жертвы, при уточнении проверяем также отрыв от второй линии. Это собственная приближённая шкала.</p>'+grades.map(([name,s,color,d],k)=>'<p>'+badge(k)+' '+name+' · '+d+'</p>').join('')+(g.standalone?(g.url.startsWith('https://')?'<a target=_blank rel=noopener href="'+g.url+'">Источник партии ↗</a>':''):link(g))+'</details>'
  rvTab(j>0?1:0);reviewStep(j,true);fillClocks(g)
@@ -7038,7 +7213,7 @@ function showBetter(){
 }
 let miniBoard
 function feature(g){
- const r=classify(g,reviewCache.get(g.url)||JSON.parse(localStorage['deep2.'+g.url]||'null')),key=r.list.filter(x=>x.own).sort((a,b)=>b.loss-a.loss)[0]
+ const r=classify(g,reviewCache.get(g.url)||JSON.parse(localStorage['full3.'+g.url]||localStorage['deep2.'+g.url]||'null')),key=r.list.filter(x=>x.own).sort((a,b)=>b.loss-a.loss)[0]
  if(!key)return
  const el=A.querySelector('section')
  el.insertAdjacentHTML('beforebegin','<div id=featured></div>')
@@ -7247,7 +7422,7 @@ document.onkeydown=e=>{
  if(mode===1&&!busy){
  let a={ArrowLeft:'prev',ArrowRight:'next',Home:'first',End:'last',ArrowUp:'first',ArrowDown:'last'}[e.key]
  if(a){e.preventDefault();navigate(a)}else if(e.code==='KeyF'){flipped=!flipped;draw()}
- }else if(mode===2&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();game(idx,j+(e.key==='ArrowRight'?1:-1))}
+ }else if((mode===2||$('rvBody'))&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();game(idx,j+(e.key==='ArrowRight'?1:-1))}
 }
 const hosted=true
 
@@ -7341,7 +7516,7 @@ async function hostedGames(){
  if(!original||job)return
  try{
  const info=await (await fetch('./archive.json',{cache:'no-store'})).json()
- if(info.version&&info.version!=='report2'&&info.version!=='report1'&&info.version!=='profiles1'&&info.version!=='blitz7'&&location.search!=='?build='+encodeURIComponent(info.version)){
+ if(info.version&&info.version!=='report3'&&info.version!=='report2'&&info.version!=='report1'&&info.version!=='profiles1'&&info.version!=='blitz7'&&location.search!=='?build='+encodeURIComponent(info.version)){
   if(mode===0){location.replace(location.pathname+'?build='+encodeURIComponent(info.version));return}
   if(!$('newBuild'))$('syncLabel').insertAdjacentHTML('afterend','<button id=newBuild>Новая версия</button>')
   $('newBuild').onclick=()=>location.replace(location.pathname+'?build='+encodeURIComponent(info.version))
@@ -7524,8 +7699,8 @@ function batchEngine(signal){
   w.onerror=cancel
   w.onmessage=({data})=>{
    if(typeof data!=='string')return
-   const m=data.match(/multipv (\d+) score (cp|mate) (-?\d+).*? pv (\S+)/)
-   if(m)lines[+m[1]-1]=[m[2]==='mate'?Math.sign(+m[3])*(10000-Math.abs(+m[3])):+m[3],m[4]]
+   const m=data.match(/multipv (\d+) score (cp|mate) (-?\d+).*? pv (\S+)(.*)/)
+   if(m)lines[+m[1]-1]=[m[2]==='mate'?Math.sign(+m[3])*(10000-Math.abs(+m[3])):+m[3],m[4],...(nodes===100000?[[m[4],...m[5].trim().split(/ +/)].slice(0,5)]:[])]
    if(data.startsWith('bestmove')){clearTimeout(timer);if(!lines[0])cancel();else resolve(lines)}
   }
   w.postMessage('position fen '+fen);w.postMessage('go nodes '+nodes)
@@ -7587,7 +7762,7 @@ async function bootProfiles(){
  if(!original){
    try{[blitz,clockFilter]=JSON.parse(localStorage[profileSpace+'vantClock']||'[false,""]')}catch{}
   }
-  if(mode===0)overview()
+  if($('hubList'))hubPage();if(mode===0)overview()
  if(!original&&!G.length)$('syncLabel').textContent='Выбери контроль времени'
  if(sessionStorage.showPair){delete sessionStorage.showPair;pairPanelOpen()}
  cloudPush()
