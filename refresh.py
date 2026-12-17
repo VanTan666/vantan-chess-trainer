@@ -89,4 +89,4 @@ count=len(data)
 sync()
 if status['error']:raise RuntimeError('Archive sync failed')
 if count!=len(data):
- db.write_text(json.dumps(dict(items=data,checked=status['checked']),ensure_ascii=False))
+ db.write_text(json.dumps(dict(version=json.loads(db.read_text()).get('version'),items=data,checked=status['checked']),ensure_ascii=False))
