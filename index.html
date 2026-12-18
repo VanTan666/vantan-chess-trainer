@@ -6427,7 +6427,7 @@ if(!original){G.length=0;P.length=0}
 let done={},q=0,k=0,sel='',shown=false,idx=134,j=0,mode=0,filter='all',query=''
 if(original)try{done=JSON.parse(localStorage[profileSpace+'vantan135']||'{}')}catch{}
 const navIcons=['M3 10l9-7 9 7v11h-7v-7h-4v7H3z','M3 4h7a2 2 0 1 1 4 0h7v7a2 2 0 1 0 0 4v6H3v-6a2 2 0 1 0 0-4z','M3 3h18v18H3z M9 3v18m6-18v18M3 9h18M3 15h18','M4 8h13l-4-4m4 4-4 4M20 16H7l4-4m-4 4 4 4','M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M7 11l2-2 2 2 2-3']
-function menu(n){singleJob?.abort();miniBoard?.destroy();miniBoard=null;deepJob?.abort();if(n===3&&!item)A.style.minHeight="";closeLab();token++;flipped=false;cg?.destroy();cg=null;mode=n;$('nav').innerHTML=!G.length?btn('Профили','profiles()')+btn('Анализ','singlePage()'):['Обзор','Задачи','Партии','Ответы','Анализ'].map((t,i)=>btn('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+navIcons[i]+'"/></svg>'+t,['home()','library()','archive()','packs()','singlePage()'][i],i==n?'on':'')).join('')}
+function menu(n){pauseRush();singleJob?.abort();miniBoard?.destroy();miniBoard=null;deepJob?.abort();if(n===3&&!item)A.style.minHeight="";closeLab();token++;flipped=false;cg?.destroy();cg=null;mode=n;$('nav').innerHTML=!G.length?btn('Профили','profiles()')+btn('Анализ','singlePage()'):['Обзор','Задачи','Партии','Ответы','Анализ'].map((t,i)=>btn('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+navIcons[i]+'"/></svg>'+t,['home()','library()','archive()','packs()','singlePage()'][i],i==n?'on':'')).join('')}
 function bar(title,w,d,l){let n=w+d+l;return '<h3>'+title+'</h3>'+row('<b>'+w+' побед</b><small>'+d+' ничьих</small><b>'+l+' поражений</b>')+'<div class=bar>'+[w,d,l].map(x=>'<span style="width:'+100*x/n+'%"></span>').join('')+'</div>'}
 let span=0,chosen=-1,focusGame=-1,syncing=false,activeSound=true
 const clips={"Move": "data:audio/mpeg;base64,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"}
@@ -6990,11 +6990,35 @@ function watchLabel(){
  if(j===report.list.length)return 'К сводке'
  return nextMoment()?'Далее →':'К концу партии →'
 }
+let rushTimer=null
+function pauseRush(){
+ if(rushTimer===null)return
+ clearTimeout(rushTimer)
+ rushTimer=null
+ if($('rvBody'))$('watch').textContent=watchLabel()
+}
+document.addEventListener('pointerdown',e=>{
+ if(rushTimer!==null&&!e.target.closest('#watch'))pauseRush()
+},true)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRush()})
+function playUntil(target){
+ function advance(){
+  const last=j+1>=target
+  rushTimer=null
+  reviewStep(j+1,!last)
+  if(!last){
+   $('watch').textContent='Ⅱ Пауза'
+   rushTimer=setTimeout(advance,300)
+  }
+ }
+ advance()
+}
 function watchReport(){
+ if(rushTimer!==null){pauseRush();return}
  if(j===report.list.length&&$('movesTab').classList.contains('on')){rvTab(0);reviewStep(0,true);return}
  const first=!$('movesTab').classList.contains('on'),moment=nextMoment()
  rvTab(1)
- reviewStep(first?1:moment?moment.h+1:report.list.length)
+ if(first)reviewStep(1);else playUntil(moment?moment.h+1:report.list.length)
  if(phoneLayout.matches)scrollTo(0,0)
 }
 function freeSetup(c,callback){
@@ -7090,7 +7114,7 @@ function jumpKind(k,i){
  reviewStep((a.find(r=>r.h>=j)||a[0]).h+1)
  if(phoneLayout.matches)$('coach').scrollIntoView({block:'start'})
 }
-function rvTab(t){
+function rvTab(t){pauseRush();
  A.querySelector('.rv').classList.toggle('watching',!!t)
 
  $('statsTab').classList.toggle('on',!t);$('movesTab').classList.toggle('on',!!t);$('watch').textContent=watchLabel()
@@ -7107,7 +7131,7 @@ function rvPlayer(me){
  const g=report.g,w=g.w===me
  return '<div class=rplayer><span class="side'+(w?0:1)+'">'+(w?'♔':'♚')+'</span><b>'+(me?(g.me||player):g.name)+'</b><small>'+(me?g.rating:g.opp)+'</small><strong id="'+(me?'myClock':'oppClock')+'"></strong></div>'
 }
-function reviewStep(p,quiet=false){
+function reviewStep(p,quiet=false){pauseRush();
  const {list,g,series}=report,n=list.length
  const next=Math.max(0,Math.min(p,n))
  if(!quiet&&next!==j)sound('move')
@@ -7155,7 +7179,7 @@ function reviewStep(p,quiet=false){
  $('coach').innerHTML=symbol+'<div><b>'+title+'</b><p>'+msg+'</p></div><strong title="Оценка за белых">'+scoreText(v)+'</strong>'
  highlightReview()
 }
-function reviewLab(move){
+function reviewLab(move){pauseRush();
  deepJob?.abort()
  const g=report.g,key=profileSpace+'review'+g.url,played=report.list.map(r=>r.m.lan)
  lab={review:true,cache:new Map(),key,color:g.w?'w':'b',lines:[],hints:true,auto:false,paths:[played,played.slice(0,j),...JSON.parse(localStorage[key]||'[]')],index:0,ply:j,h:j}
@@ -7553,7 +7577,7 @@ async function hostedGames(){
  if(!original||job)return
  try{
  const info=await (await fetch('./archive.json',{cache:'no-store'})).json()
- if(info.version&&info.version!=='moments1'&&info.version!=='touch1'&&info.version!=='report4'&&info.version!=='report3'&&info.version!=='report2'&&info.version!=='report1'&&info.version!=='profiles1'&&info.version!=='blitz7'&&location.search!=='?build='+encodeURIComponent(info.version)){
+ if(info.version&&info.version!=='rush1'&&info.version!=='moments1'&&info.version!=='touch1'&&info.version!=='report4'&&info.version!=='report3'&&info.version!=='report2'&&info.version!=='report1'&&info.version!=='profiles1'&&info.version!=='blitz7'&&location.search!=='?build='+encodeURIComponent(info.version)){
   if(mode===0){location.replace(location.pathname+'?build='+encodeURIComponent(info.version));return}
   if(!$('newBuild'))$('syncLabel').insertAdjacentHTML('afterend','<button id=newBuild>Новая версия</button>')
   $('newBuild').onclick=()=>location.replace(location.pathname+'?build='+encodeURIComponent(info.version))
