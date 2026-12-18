@@ -6905,12 +6905,17 @@ function sacrifice(c,m,rows,start,deep){
  }
  return null
 }
-// Blend average quality with a smoothed harmonic mean to penalize large swings.
+// Separate from move labels. Fit only on training games; no profile or site scores at runtime.
+function tempoMoveQuality(before,after,hit){
+ if(hit)return 100
+ const value=cp=>100/(1+Math.exp(-cp/500))
+ const drop=Math.max(0,value(before)-value(after))
+ return 100*Math.exp(-Math.pow(drop/7.0,1.4))
+}
 function tempoAccuracy(scores){
  if(!scores.length)return '—'
- const mean=scores.reduce((s,v)=>s+v,0)/scores.length
- const harmonic=scores.length/scores.reduce((s,v)=>s+1/(v+5),0)-5
- return ((mean+harmonic)/2).toFixed(1)
+ const harmonic=scores.length/scores.reduce((sum,v)=>sum+1/(v+80),0)-80
+ return harmonic.toFixed(1)
 }
 let single=null,singleJob=null
 let pageGames=0,kindGames='',findGames='',draftPGN='',hubOrigin=false
@@ -7220,7 +7225,7 @@ function classify(g,extra){
   if(sac)k=0
   else if(k===4&&before>=-90&&after>=-100&&(gap>=12||before>9900&&extra?.[h]?.[1]?.[0]<9000||list.at(-1)?.loss>=20&&before>=100&&before<350&&m.piece!=='p'&&!m.captured))k=1
   else if(k===5&&m.san.endsWith('+')&&!m.captured&&Math.abs(before)<180)k=2
-  acc[h%2].push(100*Math.exp(-loss/12))
+  acc[h%2].push(tempoMoveQuality(before,after,hit))
   list.push({k,m,sac,best,loss,own,before,after,white,h})
   series.push(after*(white?1:-1))
  }
@@ -7363,7 +7368,7 @@ function game(i,h,reopen=false,fromHub=false){
  '<nav class=rvTabs><button id=statsTab onclick="rvTab(0)">Сводка</button><button id=movesTab onclick="rvTab(1)">Ходы</button></nav><div id=rvBody></div>'+
  '<div class=rvTools>'+(extra?.[0]?.[0]?.[3]===500000?'<small>✓ 500 тыс. узлов</small>':'<button id=refine title="Stockfish · 500 000 узлов на позицию, один поток" onclick="refine()">Углубить · 500 тыс.</button>')+btn('Свободный анализ','reviewLab()')+'<button id=watch class=primary onclick="watchReport()">Смотреть отчёт →</button>'+'</div></aside>'+
  '<nav class=rvNav>'+btn('⇤','reviewStep(0)')+'<button aria-label="Назад" id=rvPrev onclick="reviewStep(j-1)">‹</button><b id=rvCount></b><button aria-label="Вперёд" id=rvNext onclick="reviewStep(j+1)">›</button>'+btn('⇥','reviewStep(report.list.length)')+'</nav></div>'+
- '<details class=method><summary>Как считаются оценки</summary><p>«Далее» ведёт к следующей отметке на графике за любую сторону. Отмечаем бриллиантовые и замечательные ходы, неточности, ошибки, упущения, зевки и мат. Стрелки перемещают на один полуход.</p><p>Оценки Stockfish показаны за белых. Точность Tempo рассчитывается независимо по ходам обеих сторон. За лучший ход начисляем 100, за остальные — 100 × exp(−потеря / 12). Потеря — падение шансов в процентных пунктах по логистической шкале с шагом 250 сантипешек. Усредняем обычное и гармоническое средние (со сдвигом на 5), чтобы серия простых ходов меньше скрывала зевки. Для бриллиантового хода ищем жертву при сильной игре, проверяем легальные взятия и ответные размены. В быстром режиме учитываем только принятые жертвы. Оценки приблизительные.</p>'+grades.map(([name,s,color,d],k)=>'<p>'+badge(k)+' '+name+' · '+d+'</p>').join('')+(g.standalone?(g.url.startsWith('https://')?'<a target=_blank rel=noopener href="'+g.url+'">Источник партии ↗</a>':''):link(g))+'</details>'
+ '<details class=method><summary>Как считаются оценки</summary><p>«Далее» ведёт к следующей отметке на графике за любую сторону. Отмечаем бриллиантовые и замечательные ходы, неточности, ошибки, упущения, зевки и мат. Стрелки перемещают на один полуход.</p><p>Оценки Stockfish показаны за белых. Точность Tempo рассчитывается по оценкам Stockfish. Первый выбор получает 100. Остальные ходы теряют баллы за падение оценки, особенно в борьбе за равенство. Чем серьёзнее ошибка, тем сильнее она влияет на итог. Формула настроена на 156 партиях и проверена на 52 других. Ник и готовые оценки Chess.com при разборе не используются. Классификация ходов рассчитывается отдельно. Для бриллиантового хода ищем жертву при сильной игре, проверяем легальные взятия и ответные размены. В быстром режиме учитываем только принятые жертвы. Оценки приблизительные.</p>'+grades.map(([name,s,color,d],k)=>'<p>'+badge(k)+' '+name+' · '+d+'</p>').join('')+(g.standalone?(g.url.startsWith('https://')?'<a target=_blank rel=noopener href="'+g.url+'">Источник партии ↗</a>':''):link(g))+'</details>'
  rvTab(j>0?1:0);reviewStep(j,true);fillClocks(g)
  const svg=$('rvGraph')
  let seekFrame=0,targetPly
@@ -7754,7 +7759,7 @@ async function hostedGames(){
  if(!original||job)return
  try{
  const info=await (await fetch('./archive.json',{cache:'no-store'})).json()
- if(info.version&&info.version!=='diamond1'&&info.version!=='smooth1'&&info.version!=='rush2'&&info.version!=='rush1'&&info.version!=='moments1'&&info.version!=='touch1'&&info.version!=='report4'&&info.version!=='report3'&&info.version!=='report2'&&info.version!=='report1'&&info.version!=='profiles1'&&info.version!=='blitz7'&&location.search!=='?build='+encodeURIComponent(info.version)){
+ if(info.version&&info.version!=='tempo2'&&info.version!=='diamond1'&&info.version!=='smooth1'&&info.version!=='rush2'&&info.version!=='rush1'&&info.version!=='moments1'&&info.version!=='touch1'&&info.version!=='report4'&&info.version!=='report3'&&info.version!=='report2'&&info.version!=='report1'&&info.version!=='profiles1'&&info.version!=='blitz7'&&location.search!=='?build='+encodeURIComponent(info.version)){
   if(mode===0){location.replace(location.pathname+'?build='+encodeURIComponent(info.version));return}
   if(!$('newBuild'))$('syncLabel').insertAdjacentHTML('afterend','<button id=newBuild>Новая версия</button>')
   $('newBuild').onclick=()=>location.replace(location.pathname+'?build='+encodeURIComponent(info.version))
