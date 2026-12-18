@@ -7005,7 +7005,7 @@ function playUntil(target){
  function advance(){
   const last=j+1>=target
   rushTimer=null
-  reviewStep(j+1,!last)
+  reviewStep(j+1)
   if(!last){
    $('watch').textContent='Ⅱ Пауза'
    rushTimer=setTimeout(advance,300)
@@ -7577,7 +7577,7 @@ async function hostedGames(){
  if(!original||job)return
  try{
  const info=await (await fetch('./archive.json',{cache:'no-store'})).json()
- if(info.version&&info.version!=='rush1'&&info.version!=='moments1'&&info.version!=='touch1'&&info.version!=='report4'&&info.version!=='report3'&&info.version!=='report2'&&info.version!=='report1'&&info.version!=='profiles1'&&info.version!=='blitz7'&&location.search!=='?build='+encodeURIComponent(info.version)){
+ if(info.version&&info.version!=='rush2'&&info.version!=='rush1'&&info.version!=='moments1'&&info.version!=='touch1'&&info.version!=='report4'&&info.version!=='report3'&&info.version!=='report2'&&info.version!=='report1'&&info.version!=='profiles1'&&info.version!=='blitz7'&&location.search!=='?build='+encodeURIComponent(info.version)){
   if(mode===0){location.replace(location.pathname+'?build='+encodeURIComponent(info.version));return}
   if(!$('newBuild'))$('syncLabel').insertAdjacentHTML('afterend','<button id=newBuild>Новая версия</button>')
   $('newBuild').onclick=()=>location.replace(location.pathname+'?build='+encodeURIComponent(info.version))
