@@ -6669,7 +6669,7 @@ function attempt(move){
  k++;cursor++;busy=true;draw('Верно! Ход соперника…');let id=token
  setTimeout(()=>{if(id!==token||mode!==1||!queue.length)return;sound(S[k][2]);k++;cursor++;busy=false;draw('Верно. Продолжи комбинацию.')},450)
 }
-function explore(line,ply){if(busy)return;if(ply>cursor)sound('move');branch=line;cursor=ply;draw()}
+function explore(line,ply){if(busy)return;if(ply!==cursor)sound('move');branch=line;cursor=ply;draw()}
 function navigate(action){
  if(busy)return
  let [i,h]=P[q],max=branch==='played'?G[i].moves.length-1:h+k
@@ -6860,8 +6860,9 @@ function previewGame(g){
  const last=g.moves.at(-2),n=g.moves.length-1
  const who=me=>'<div class=rplayer><span class="side'+(me===g.w?0:1)+'">'+(me===g.w?'♔':'♚')+'</span><b>'+(me?(g.me||player):g.name)+'</b><small>'+(me?g.rating:g.opp)+'</small></div>'
  const reason=last[1].endsWith('#')?'Мат':g.res==='timeout'||g.other==='timeout'?'Время истекло':g.res==='resigned'||g.other==='resigned'?'Сдача':''
- A.innerHTML='<div class=preGame><div class=preBoard>'+who(false)+board(g.moves.at(-1)[0],g.w,last[2],[],n%2===0,/[+#]$/.test(last[1]))+who(true)+'</div><article><button onclick="singlePage()">‹ К выбору партии</button><p class=eyebrow>ФИНАЛЬНАЯ ПОЗИЦИЯ</p><h2>'+(winner?'Победил '+winner:res==='1/2-1/2'?'Ничья':'Результат не указан')+'</h2><p>'+[res==='Без результата'?'':res,reason,g.tc?clockName(g.tc):g.standalone?'':clockName(),g.date?.slice(0,10)].filter(Boolean).join(' · ')+'</p><div class=row><small>Последний ход</small><strong>'+num(n-1)+' '+last[1]+'</strong></div><p><small>Stockfish проверит по два варианта на ход на этом устройстве. Расчёт можно остановить.</small></p><progress id=fullProgress hidden></progress><p id=fullStatus role=status></p><button class=primary id=fullReport>Отчёт о партии</button><button id=lastReport hidden>Открыть готовый отчёт</button></article></div>'
+ A.innerHTML='<div class=preGame><div class=preBoard>'+who(false)+board(g.moves.at(-1)[0],g.w,last[2],[],n%2===0,/[+#]$/.test(last[1]))+who(true)+'</div><article><button onclick="singlePage()">‹ К выбору партии</button><p class=eyebrow>ФИНАЛЬНАЯ ПОЗИЦИЯ</p><h2>'+(winner?'Победил '+winner:res==='1/2-1/2'?'Ничья':'Результат не указан')+'</h2><p>'+[res==='Без результата'?'':res,reason,g.tc?clockName(g.tc):g.standalone?'':clockName(),g.date?.slice(0,10)].filter(Boolean).join(' · ')+'</p><div class=row><small>Последний ход</small><strong>'+num(n-1)+' '+last[1]+'</strong></div><p><small>Stockfish проверит по два варианта на ход на этом устройстве. Расчёт можно остановить.</small></p><label style="display:flex;align-items:center;gap:8px;margin:6px 0">Глубина <select id=reportDepth style="min-width:0;flex:1;font-size:13px;padding:8px"><option value=100000>Обычная · 100 тыс. узлов</option><option value=500000>Высокая · 500 тыс. узлов</option></select></label><progress id=fullProgress hidden></progress><p id=fullStatus role=status></p><button class=primary id=fullReport>Отчёт о партии</button><button id=lastReport hidden>Открыть готовый отчёт</button></article></div>'
  config.viewOnly=true;mount();scrollTo(0,0)
+ if((reviewCache.get(g.url)||JSON.parse(localStorage['full3.'+g.url]||'null'))?.[0]?.[0]?.[3]===500000)$('reportDepth').value='500000'
  const open=finished=>{
   game(g.i,0,false,true)
   if(finished===true)reviewStep(n,true)
@@ -6873,6 +6874,8 @@ function previewGame(g){
 async function fullReport(g,open){
  if(deepJob){deepJob.abort();return}
  const task=deepJob=new AbortController(),bar=$('fullProgress'),msg=$('fullStatus'),button=$('fullReport')
+ const depth=$('reportDepth'),nodes=Number(depth.value)
+ depth.disabled=true
  const boardView=cg,card=button.closest('article'),label=card.querySelector('.row small'),notation=card.querySelector('strong'),heading=card.querySelector('.eyebrow')
  const last=g.moves.length-1
  function display(h){
@@ -6892,7 +6895,7 @@ async function fullReport(g,open){
    display(h)
    const start=performance.now()
    msg.textContent='Позиция '+(h+1)+' из '+bar.max+' · '+Math.round(100*h/bar.max)+'%'
-   const lines=c.isGameOver()?[]:await engine.score(c.fen(),100000)
+   const lines=c.isGameOver()?[]:await engine.score(c.fen(),nodes)
    data.push(lines)
    if(g.standalone){
     const [score,u]=lines[0]||[c.isCheckmate()?-10000:0,null]
@@ -6906,11 +6909,15 @@ async function fullReport(g,open){
    if(delay>0)await new Promise(resolve=>setTimeout(resolve,delay))
   }
   task.signal.throwIfAborted()
-  gradeIndex.delete(g.url);reviewCache.set(g.url,data)
-  try{localStorage['full3.'+g.url]=JSON.stringify(data)}catch{}
+  data[0][0][3]=nodes
+  const prior=reviewCache.get(g.url)||JSON.parse(localStorage['full3.'+g.url]||'null')
+  if(nodes===500000||prior?.[0]?.[0]?.[3]!==500000){
+   gradeIndex.delete(g.url);reviewCache.set(g.url,data)
+   try{localStorage['full3.'+g.url]=JSON.stringify(data)}catch{}
+  }
   open(true)
  }catch(e){if(button.isConnected&&cg===boardView)display(last);msg.textContent=task.signal.aborted?'Анализ остановлен.':e.message}
- finally{engine?.stop();if(deepJob===task)deepJob=null;button.textContent='Отчёт о партии';bar.hidden=true}
+ finally{depth.disabled=false;engine?.stop();if(deepJob===task)deepJob=null;button.textContent='Отчёт о партии';bar.hidden=true}
 }
 
 function singlePage(){
@@ -6974,11 +6981,20 @@ async function runSingle(raw){
 }
 function sourceNumbers(g){
  const a=g.accuracies||JSON.parse(localStorage['accuracy3.'+g.url]||'null')
- return a&&[a.white,a.black].every(Number.isFinite)?[a.white,a.black].map(n=>n.toFixed(1)):null
+ return a&&[a.white,a.black].every(Number.isFinite)?[a.white,a.black].map(n=>String(n)):null
+}
+function isKeyMove(r){return r.k<=1||r.k>=7||r.m.san.endsWith('#')}
+function nextMoment(){return report.list.find(r=>r.h>=j&&isKeyMove(r))}
+function watchLabel(){
+ if(!$('movesTab').classList.contains('on'))return 'Смотреть отчёт →'
+ if(j===report.list.length)return 'К сводке'
+ return nextMoment()?'Далее →':'К концу партии →'
 }
 function watchReport(){
  if(j===report.list.length&&$('movesTab').classList.contains('on')){rvTab(0);reviewStep(0,true);return}
- rvTab(1);reviewStep(j>=report.list.length?1:j+1)
+ const first=!$('movesTab').classList.contains('on'),moment=nextMoment()
+ rvTab(1)
+ reviewStep(first?1:moment?moment.h+1:report.list.length)
  if(phoneLayout.matches)scrollTo(0,0)
 }
 function freeSetup(c,callback){
@@ -7059,7 +7075,7 @@ function reviewGraph(){
  const {series,list}=report,n=list.length
  const y=v=>88-76*Math.tanh(v/470),x=i=>800*i/Math.max(1,n)
  const pts=series.map((v,i)=>x(i)+','+y(v)).join(' ')
- return '<svg id=rvGraph viewBox="0 0 800 176" preserveAspectRatio="none" aria-label="График оценки за белых"><polygon points="0,176 '+pts+' 800,176" fill="#e3e8eb"/><path d="M0 88H800" stroke="#90999e" stroke-dasharray="6 5"/>'+list.map(({k},i)=>k<2||k>=7?'<circle cx="'+x(i+1)+'" cy="'+y(series[i+1])+'" r="8" fill="'+grades[k][2]+'" stroke="#22272e" stroke-width="2"/>':'').join('')+'<path id=needle stroke="#30d7c0" stroke-width="5"/></svg>'
+ return '<svg id=rvGraph viewBox="0 0 800 176" preserveAspectRatio="none" aria-label="График оценки за белых"><polygon points="0,176 '+pts+' 800,176" fill="#e3e8eb"/><path d="M0 88H800" stroke="#90999e" stroke-dasharray="6 5"/>'+list.map(({k},i)=>isKeyMove(list[i])?'<circle cx="'+x(i+1)+'" cy="'+y(series[i+1])+'" r="8" fill="'+grades[k][2]+'" stroke="#22272e" stroke-width="2"/>':'').join('')+'<path id=needle stroke="#30d7c0" stroke-width="5"/></svg>'
 }
 function rvSummary(){
  const {g,list}=report,official=sourceNumbers(g),accuracy=official||report.accuracy
@@ -7076,8 +7092,8 @@ function jumpKind(k,i){
 }
 function rvTab(t){
  A.querySelector('.rv').classList.toggle('watching',!!t)
- $('watch').textContent=t?'Далее →':'Смотреть отчёт →'
- $('statsTab').classList.toggle('on',!t);$('movesTab').classList.toggle('on',!!t)
+
+ $('statsTab').classList.toggle('on',!t);$('movesTab').classList.toggle('on',!!t);$('watch').textContent=watchLabel()
  $('rvBody').innerHTML=t?'<div class=rvMoves>'+report.list.map(({m,k,h})=>
  (h%2?'':'<small>'+(h/2+1)+'</small>')+'<button onclick="reviewStep('+(h+1)+')" data-ply="'+(h+1)+'">'+m.san+badge(k)+'</button>').join('')+'</div>':rvSummary()
  $('rvBody').scrollTop=0;highlightReview()
@@ -7094,10 +7110,10 @@ function rvPlayer(me){
 function reviewStep(p,quiet=false){
  const {list,g,series}=report,n=list.length
  const next=Math.max(0,Math.min(p,n))
- if(!quiet&&next>j)sound('move')
+ if(!quiet&&next!==j)sound('move')
  j=next
  const r=list[j-1],v=series[j],m=g.moves[j]
- if($('movesTab').classList.contains('on'))$('watch').textContent=j===n?'К сводке':'Далее →'
+ $('watch').textContent=watchLabel()
  board(m[0],g.w,r?.m.lan||'',[],j%2===0,!!r&&/[+#]$/.test(r.m.san))
  const c=new Chess(r?r.m.after:undefined)
  freeSetup(c,move=>{
@@ -7124,7 +7140,7 @@ function reviewStep(p,quiet=false){
   title=num(r.h)+' '+m.san+' · '+grades[k][0];symbol=badge(k)
   const subject=own?'Ты':'Соперник'
   const text=m.san.endsWith('#')?'Мат.':k===0?'Жертва на '+m.to+' сохраняет позицию.':k===1?'Сильный ход в критический момент.':k===3?'Знакомая дебютная позиция.':k>=7?(own?'Потеряно ':'Соперник потерял ')+Math.round(r.loss)+' п. п. шансов.':m.captured?subject+(own?' забираешь ':' забирает ')+({p:'пешку',n:'коня',b:'слона',r:'ладью',q:'ферзя'}[m.captured])+' на '+m.to+'.':m.san.endsWith('+')?'Шах королю.':best===m.san?'Первый выбор Stockfish.':'Оценка за белых '+scoreText(before*(r.white?1:-1))+' → '+scoreText(v)+'.'
-  msg=text+(best&&best!==m.san?' <button class=alternative onclick="showBetter()">Показать '+best+'</button>':'')+(k>=7&&m.after&&g.moves[j][6]?' Ответ — '+g.moves[j][6]+'.':'')
+  msg=text+(best&&best!==m.san?' <button class=alternative onclick="showBetter()">Показать '+best+'</button>':'')+(k>=7&&m.after&&list[j]?.best?' Ответ — '+list[j]?.best+'.':'')
  }
  $('pvReport')?.remove()
  const variants=report.extra?.[j]
@@ -7148,21 +7164,24 @@ function reviewLab(move){
 const reviewCache=new Map()
 async function refine(){
  if(deepJob){deepJob.abort();return}
- const job=deepJob=new AbortController(),engine=batchEngine(job.signal),data=[],g=report.g,button=$('refine')
+ const job=deepJob=new AbortController(),data=[],g=report.g,button=$('refine');let engine
  try{
+  engine=batchEngine(job.signal)
   const c=new Chess()
   for(const {m,h} of report.list){
    button.textContent='Стоп · '+(h+1)+' / '+report.list.length
-   data.push(await engine.score(c.fen(),24000))
+   data.push(await engine.score(c.fen(),500000))
    c.move(m.lan)
   }
-  if(!c.isGameOver())data.push(await engine.score(c.fen(),24000))
+  if(!c.isGameOver())data.push(await engine.score(c.fen(),500000))
+  else data.push([])
+  data[0][0][3]=500000
   if(job.signal.aborted)return
   gradeIndex.delete(g.url);reviewCache.set(g.url,data)
-  try{localStorage['deep2.'+g.url]=JSON.stringify(data)}catch{}
+  try{localStorage['full3.'+g.url]=JSON.stringify(data)}catch{}
   game(idx,j,true)
  }catch(e){if(!job.signal.aborted)button.textContent='Повторить расчёт'}
- finally{if(job.signal.aborted)button.textContent='Уточнить оценку';engine.stop();deepJob=null}
+ finally{if(job.signal.aborted)button.textContent='Углубить · 500 тыс.';engine?.stop();if(deepJob===job)deepJob=null}
 }
 function game(i,h,reopen=false,fromHub=false){
  if(!reopen&&$('rvBody')&&idx===i){reviewStep(h);return}
@@ -7176,9 +7195,9 @@ function game(i,h,reopen=false,fromHub=false){
  A.innerHTML='<div class=rv><div class=rvLeft>'+rvPlayer(false)+'<div class=rvStage><div id=rvMeter><div id=rvFill></div></div>'+board(g.moves[0][0],g.w)+'<div id=rvMark></div></div>'+rvPlayer(true)+'</div>'+
  '<aside class=rvPanel><div class=rvTop>'+(hubOrigin||g.standalone?btn('‹ Анализ','singlePage()'):btn('‹ Партии','archive()'))+'<b>Отчёт о партии</b>'+btn('↻','flipReview()')+'</div><div id=coach></div><div id=rvPlot>'+reviewGraph()+'</div>'+
  '<nav class=rvTabs><button id=statsTab onclick="rvTab(0)">Сводка</button><button id=movesTab onclick="rvTab(1)">Ходы</button></nav><div id=rvBody></div>'+
- '<div class=rvTools>'+(extra?'<small>✓ '+(extra[0]?.[0]?.[2]?100:24)+' тыс. узлов</small>':'<button id=refine onclick="refine()">Уточнить оценку</button>')+btn('Свободный анализ','reviewLab()')+'<button id=watch class=primary onclick="watchReport()">Смотреть отчёт →</button>'+'</div></aside>'+
+ '<div class=rvTools>'+(extra?.[0]?.[0]?.[3]===500000?'<small>✓ 500 тыс. узлов</small>':'<button id=refine title="Stockfish · 500 000 узлов на позицию, один поток" onclick="refine()">Углубить · 500 тыс.</button>')+btn('Свободный анализ','reviewLab()')+'<button id=watch class=primary onclick="watchReport()">Смотреть отчёт →</button>'+'</div></aside>'+
  '<nav class=rvNav>'+btn('⇤','reviewStep(0)')+'<button aria-label="Назад" id=rvPrev onclick="reviewStep(j-1)">‹</button><b id=rvCount></b><button aria-label="Вперёд" id=rvNext onclick="reviewStep(j+1)">›</button>'+btn('⇥','reviewStep(report.list.length)')+'</nav></div>'+
- '<details class=method><summary>Как считаются оценки</summary><p>Оценки Stockfish показаны за белых. Точность Chess.com берётся из публичного архива и округляется до десятых. Классы ходов рассчитывает Tempo. При её отсутствии показываем оценку Tempo — среднее по ходам от 100 × exp(−потеря / 18). Потеря — падение шансов в процентных пунктах по логистической шкале с шагом 250 сантипешек. Первый выбор движка получает 100. Уточнение запускает один поток на устройстве и сравнивает два варианта. Бриллиантовый ход требует жертвы фигуры или качества без существенного ухудшения позиции. В быстром режиме учитываем принятые жертвы, при уточнении проверяем также отрыв от второй линии. Это собственная приближённая шкала.</p>'+grades.map(([name,s,color,d],k)=>'<p>'+badge(k)+' '+name+' · '+d+'</p>').join('')+(g.standalone?(g.url.startsWith('https://')?'<a target=_blank rel=noopener href="'+g.url+'">Источник партии ↗</a>':''):link(g))+'</details>'
+ '<details class=method><summary>Как считаются оценки</summary><p>«Далее» ведёт к следующей отметке на графике за любую сторону. Отмечаем бриллиантовые и замечательные ходы, неточности, ошибки, упущения, зевки и мат. Стрелки перемещают на один полуход.</p><p>Оценки Stockfish показаны за белых. Точность Chess.com берётся из публичного архива без дополнительного округления. Классы ходов рассчитывает Tempo. Если точности Chess.com нет, показываем оценку Tempo — среднее по ходам от 100 × exp(−потеря / 18). Потеря — падение шансов в процентных пунктах по логистической шкале с шагом 250 сантипешек. Первый выбор движка получает 100. Уточнение запускает один поток на устройстве и сравнивает два варианта. Бриллиантовый ход требует жертвы фигуры или качества без существенного ухудшения позиции. В быстром режиме учитываем принятые жертвы, при уточнении проверяем также отрыв от второй линии. Это собственная приближённая шкала.</p>'+grades.map(([name,s,color,d],k)=>'<p>'+badge(k)+' '+name+' · '+d+'</p>').join('')+(g.standalone?(g.url.startsWith('https://')?'<a target=_blank rel=noopener href="'+g.url+'">Источник партии ↗</a>':''):link(g))+'</details>'
  rvTab(j>0?1:0);reviewStep(j,true);fillClocks(g)
  const svg=$('rvGraph')
  function seek(e){const r=svg.getBoundingClientRect();reviewStep(Math.round(report.list.length*(e.clientX-r.left)/r.width),true)}
@@ -7349,7 +7368,7 @@ function labMove(seq){
 }
 function labGo(p,ix=lab.index){
  if(!lab)return
- if(ix===lab.index&&Math.min(p,lab.paths[ix].length)>lab.ply)sound('move');lab.auto=false;lab.index=ix;lab.ply=Math.max(0,Math.min(p,lab.paths[ix].length));labDraw()
+ if(ix===lab.index&&Math.max(0,Math.min(p,lab.paths[ix].length))!==lab.ply)sound('move');lab.auto=false;lab.index=ix;lab.ply=Math.max(0,Math.min(p,lab.paths[ix].length));labDraw()
 }
 function labExit(){if(lab.review){closeLab();game(idx,j,true);scrollTo(0,0);return}if(phoneLayout.matches)window.scrollTo(0,0);const d=lab.fen;closeLab();if(d)paintDrill();else draw()}
 function labDraw(){
@@ -7534,7 +7553,7 @@ async function hostedGames(){
  if(!original||job)return
  try{
  const info=await (await fetch('./archive.json',{cache:'no-store'})).json()
- if(info.version&&info.version!=='touch1'&&info.version!=='report4'&&info.version!=='report3'&&info.version!=='report2'&&info.version!=='report1'&&info.version!=='profiles1'&&info.version!=='blitz7'&&location.search!=='?build='+encodeURIComponent(info.version)){
+ if(info.version&&info.version!=='moments1'&&info.version!=='touch1'&&info.version!=='report4'&&info.version!=='report3'&&info.version!=='report2'&&info.version!=='report1'&&info.version!=='profiles1'&&info.version!=='blitz7'&&location.search!=='?build='+encodeURIComponent(info.version)){
   if(mode===0){location.replace(location.pathname+'?build='+encodeURIComponent(info.version));return}
   if(!$('newBuild'))$('syncLabel').insertAdjacentHTML('afterend','<button id=newBuild>Новая версия</button>')
   $('newBuild').onclick=()=>location.replace(location.pathname+'?build='+encodeURIComponent(info.version))
@@ -7583,7 +7602,7 @@ function drillPosition(n){let ch=new Chess(item.fen);for(let u of item.moves.sli
 function drillBrowse(n){
  if(drillLock)return
  const targetStep=Math.max(0,Math.min(step,n))
- if(targetStep>viewStep)sound('move')
+ if(targetStep!==viewStep)sound('move')
  viewStep=targetStep
  const C=drillPosition(viewStep),w=item.fen.split(' ')[1]==='w',ready=viewStep===step&&step<item.moves.length
  const legal=ready?C.moves({verbose:true}).map(m=>m.lan):[]
@@ -7712,13 +7731,13 @@ function batchEngine(signal){
  for(const cmd of ['uci','setoption name Hash value 16','setoption name MultiPV value 2','isready'])w.postMessage(cmd)
  return {stop:()=>w.terminate(),score:(fen,nodes)=>new Promise((resolve,reject)=>{
   const lines=[]
-  const timer=setTimeout(()=>cancel(),30000)
+  const timer=setTimeout(()=>cancel(),nodes>=500000?120000:30000)
   cancel=()=>{clearTimeout(timer);reject(Error('Движок не ответил. Запусти разбор снова.'))}
   w.onerror=cancel
   w.onmessage=({data})=>{
    if(typeof data!=='string')return
    const m=data.match(/multipv (\d+) score (cp|mate) (-?\d+).*? pv (\S+)(.*)/)
-   if(m)lines[+m[1]-1]=[m[2]==='mate'?Math.sign(+m[3])*(10000-Math.abs(+m[3])):+m[3],m[4],...(nodes===100000?[[m[4],...m[5].trim().split(/ +/)].slice(0,5)]:[])]
+   if(m)lines[+m[1]-1]=[m[2]==='mate'?Math.sign(+m[3])*(10000-Math.abs(+m[3])):+m[3],m[4],...(nodes>=100000?[[m[4],...m[5].trim().split(/ +/)].slice(0,5)]:[])]
    if(data.startsWith('bestmove')){clearTimeout(timer);if(!lines[0])cancel();else resolve(lines)}
   }
   w.postMessage('position fen '+fen);w.postMessage('go nodes '+nodes)
