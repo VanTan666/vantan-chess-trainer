@@ -6555,7 +6555,7 @@ function clockName(tc='600'){
 }
 function labelGame(g){return (g.kind==='blitz'?'Блиц ':'Рапид ')+clockName(g.tc)}
 function inScope(g){return !!g&&((g.kind==='blitz')===blitz)&&(!blitz||!clockFilter||g.tc===clockFilter)}
-function byDate(a,b){return a.date.localeCompare(b.date)||a.i-b.i}
+function byDate(a,b){return a.date.localeCompare(b.date)||(a.ended||0)-(b.ended||0)||a.i-b.i}
 function repliesHere(){
  const urls=new Map(G.filter(inScope).map(g=>[g.url,g]))
  return bank.filter(r=>replyEligible(r,urls.get(r.url)))
@@ -6588,7 +6588,87 @@ function acceptArchive(info){
  else if(mode===2&&$('games'))archive()
  else if(mode===3&&!item)packs()
 }
-function freshGame(g){return original&& g.date.slice(0,10)>='2026-12-17'}
+let liveJob=null,checkedAt=0,recentCache={}
+function freshGame(g){
+ const key=G.length+'-'+blitz+'-'+clockFilter
+ if(recentCache.key!==key)recentCache={key,games:new Set(G.filter(inScope).sort(byDate).slice(-10))}
+ return recentCache.games.has(g)
+}
+function nextRating(r){return (Math.floor(r/50)+1)*50}
+function redrawArchive(){
+ refreshProgress()
+ if(mode===0)home()
+ else if(mode===1&&!queue.length)library()
+ else if(mode===2&&$('games'))archive()
+ else if(mode===3&&!item)packs()
+ if($('hubList'))hubPage()
+}
+async function recentData(path,signal){
+ for(const root of [endpoint+'/', 'https://api.chess.com/pub/player/']){
+  const cancel=new AbortController(),stop=()=>cancel.abort(),timer=setTimeout(stop,12000)
+  signal.addEventListener('abort',stop,{once:true})
+  try{
+   signal.throwIfAborted()
+   const r=await fetch(root+player+'/games/'+path,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:cancel.signal})
+   if(r.ok)return await r.json()
+  }catch{signal.throwIfAborted()}
+  finally{clearTimeout(timer);signal.removeEventListener('abort',stop)}
+ }
+ throw Error('Нет связи с Chess.com')
+}
+async function autoGames(){
+ if(!player||job||liveJob||!G.length||document.hidden)return
+ const ctrl=liveJob=new AbortController(),signal=ctrl.signal,label=$('syncLabel')
+ let engine,count=0,notSaved=false,dirty=false,skipped=0
+ const paint=()=>{if(dirty){dirty=false;redrawArchive()}}
+ try{
+  label.textContent='Проверяю новые партии Chess.com…'
+  // Continue only controls already imported or explicitly enabled.
+  const from={}
+  for(const g of G){
+   const type=g.kind||'rapid'
+   if(!from[type]||g.date>from[type])from[type]=g.date
+  }
+  // Keep the original lower bound across interrupted newest-first imports.
+  const checkpoint=profileSpace+'liveFrom'
+  const prior=JSON.parse(localStorage[checkpoint]||'{}')
+  for(const t in from)if(prior[t]&&prior[t]<from[t])from[t]=prior[t]
+  try{localStorage[checkpoint]=JSON.stringify(from)}catch{}
+  const cutoff=Math.min(...Object.values(from).map(t=>Date.parse(t.replace(' ','T')+':00+03:00')))-60000
+  const {archives}=await recentData('archives',signal)
+  const first=new Date(cutoff).toISOString().slice(0,7).replace('-','/')
+  const months=archives.map(x=>x.slice(-7)).filter(x=>/^20\d\d\/\d\d$/.test(x)&&x>=first).reverse()
+  for(const month of months){
+   const {games}=await recentData(month,signal)
+   const batch=games.filter(g=>g.rated&&g.rules==='chess'&&from[g.time_class]&&!loadedGames.has(g.url)&&
+    g.end_time*1000>=Date.parse(from[g.time_class].replace(' ','T')+':00+03:00')&&
+    !(original&&[g.black.username,g.white.username].some(n=>n.toLowerCase()==='pegasonik'))).sort((a,b)=>b.end_time-a.end_time)
+   for(const g of batch){
+    signal.throwIfAborted()
+    if(loadedGames.has(g.url))continue
+    label.textContent='Новые партии · разбор '+(count+1)+' · '+month
+    engine??=batchEngine(signal)
+    const result=await processGame(g,engine)
+    signal.throwIfAborted()
+    if(!result){skipped++;continue}
+    result[0].ended=g.end_time
+    try{await gamesDB(result)}catch{notSaved=true}
+    appendResult(result);dirty=true;count++
+    if(count===1||count%5===0)paint()
+   }
+  }
+  paint()
+  signal.throwIfAborted()
+  if(!notSaved&&!skipped) localStorage.removeItem(checkpoint)
+  checkedAt=Date.now()
+  label.textContent='Chess.com · '+new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+' · '+G.length+' партий · '+taskCount()+' задач'+(count?' · добавлено партий '+count:'')+(skipped?' · пропущено '+skipped:'')+(notSaved?' · нет места для сохранения':'')
+  if(count)cloudPush()
+ }catch(e){
+  paint()
+  if(!signal.aborted)label.textContent='Не удалось обновить Chess.com · показан архив'
+ }finally{engine?.stop();liveJob=null}
+}
+
 
 function openRecent(i=-1){theme=status='';level=0;focusGame=i;status=i<0?'new':'one';library()}
 function home(){
@@ -6597,14 +6677,14 @@ function home(){
  const all=G.filter(inScope).sort(byDate),last=all.at(-1),r=last.rating,delta=r-all[0].rating,peak=Math.max(...all.map(g=>g.rating)),[w,d,l]=counts(all),n=all.length,last30=counts(all.slice(-30)),mates=all.filter(g=>g.res==='checkmated'),fast=mates.filter(g=>g.moves.filter(m=>m[4]!=null).at(-1)?.[4]>=300).length
  const recent=P.filter(p=>missed(p)&&inScope(G[p[0]])&&freshGame(G[p[0]])).length
  const news=recent||P.filter(p=>missed(p)&&inScope(G[p[0]])).length
- const goal=Math.ceil((r+1)/100)*100
- A.innerHTML=formatBar()+'<section>'+row('<div><small>'+(blitz?'БЛИЦ'+(clockFilter?' · '+clockName(clockFilter):''):'РАПИД')+' · '+n+' ПАРТИЙ</small><h1>'+r+' <b style="font:18px Arial">'+(delta>=0?'+':'')+delta+'</b></h1></div><div>Пик &nbsp; <b>'+peak+'</b><br><small>'+last.date+' МСК</small></div>')+'<nav id=ranges></nav><div id=plot></div><div id=pick></div></section><article>'+row('<h2>'+(recent?'Свежие задачи':'Задачи')+' · '+news+'</h2>'+btn('К задачам →',recent?'openRecent()':"status='';library()",'primary'))+'<small>'+(recent?'Из партий после 16 декабря 2026. ':'')+'Движок отбирает позиции с явным лучшим ходом.</small></article><article>'+row('<h2>'+(w+d/2)+' из '+n+' очков</h2><b>'+(100*(w+d/2)/n).toFixed(1)+'% очков · '+(100*w/n).toFixed(1)+'% побед</b>')+bar('',w,d,l)+'<small>Средний рейтинг соперника '+Math.round(all.reduce((s,g)=>s+g.opp,0)/n)+' · Последние '+Math.min(n,30)+' (В / Н / П) — '+last30.join(' / ')+'</small></article><div class=grid><article>'+bar('Белыми',...counts(all.filter(g=>g.w)))+bar('Чёрными',...counts(all.filter(g=>!g.w)))+'</article><article><h2>'+(blitz?'Игра на время':'Защита короля')+'</h2><p>'+(blitz?'Поражений по времени · '+all.filter(g=>g.res==='timeout').length+'<br>Поражений матом · '+mates.length:'В '+fast+' из '+mates.length+' поражений матом у тебя оставалось минимум пять минут.')+'</p>'+btn('Тренировать защиту','theme=topics.find(t=>t.includes(\'Защита короля\'));status=\'\';level=0;library()','primary')+'</article></div><article><h3>План на 20 партий</h3>Перед игрой реши три задачи. На каждом ходу проверь шахи, взятия и угрозы с обеих сторон. После игры вернись к первой ошибке и попробуй свой вариант без подсказок. '+(blitz?'Следи за часами и ищи самый опасный ответ соперника.':'Цель — максимум два поражения матом с пятью минутами в запасе.')+'</article>'
+ const goal=nextRating(r)
+ A.innerHTML=formatBar()+'<section>'+row('<div><small>'+(blitz?'БЛИЦ'+(clockFilter?' · '+clockName(clockFilter):''):'РАПИД')+' · '+n+' ПАРТИЙ</small><h1>'+r+' <b style="font:18px Arial">'+(delta>=0?'+':'')+delta+'</b></h1></div><div>Пик &nbsp; <b>'+peak+'</b><br><small>'+last.date+' МСК</small></div>')+'<nav id=ranges></nav><div id=plot></div><div id=pick></div></section><article>'+row('<h2>'+(recent?'Свежие задачи':'Задачи')+' · '+news+'</h2>'+btn('К задачам →',recent?'openRecent()':"status='';library()",'primary'))+'<small>'+(recent?'Из последних 10 партий. ':'')+'Движок отбирает позиции с явным лучшим ходом.</small></article><article>'+row('<h2>'+(w+d/2)+' из '+n+' очков</h2><b>'+(100*(w+d/2)/n).toFixed(1)+'% очков · '+(100*w/n).toFixed(1)+'% побед</b>')+bar('',w,d,l)+'<small>Средний рейтинг соперника '+Math.round(all.reduce((s,g)=>s+g.opp,0)/n)+' · Последние '+Math.min(n,30)+' (В / Н / П) — '+last30.join(' / ')+'</small></article><div class=grid><article>'+bar('Белыми',...counts(all.filter(g=>g.w)))+bar('Чёрными',...counts(all.filter(g=>!g.w)))+'</article><article><h2>'+(blitz?'Игра на время':'Защита короля')+'</h2><p>'+(blitz?'Поражений по времени · '+all.filter(g=>g.res==='timeout').length+'<br>Поражений матом · '+mates.length:'В '+fast+' из '+mates.length+' поражений матом у тебя оставалось минимум пять минут.')+'</p>'+btn('Тренировать защиту','theme=topics.find(t=>t.includes(\'Защита короля\'));status=\'\';level=0;library()','primary')+'</article></div><article><h3>План на 20 партий</h3>Перед игрой реши три задачи. На каждом ходу проверь шахи, взятия и угрозы с обеих сторон. После игры вернись к первой ошибке и попробуй свой вариант без подсказок. '+(blitz?'Следи за часами и ищи самый опасный ответ соперника.':'Цель — максимум два поражения матом с пятью минутами в запасе.')+'</article>'
  window.series=all;plot(span);A.querySelector('section').insertAdjacentHTML('afterend',shortcuts());feature(last)
 }
 function plot(size){
- span=size;let a=series.slice(-size),target=blitz||!original?Math.ceil((series.at(-1).rating+1)/100)*100:700,min=Math.min(target,...a.map(g=>g.rating))-12,max=Math.max(target,...a.map(g=>g.rating))+12
+ span=size;let a=series.slice(-size),target=nextRating(series.at(-1).rating),min=Math.min(target,...a.map(g=>g.rating))-12,max=Math.max(target,...a.map(g=>g.rating))+12
  const points=a.map((g,i)=>[8+i*984/Math.max(1,a.length-1),8+194*(max-g.rating)/(max-min)]),line=points.join(' ')
- $('ranges').innerHTML=[10,30,0].map(n=>btn(n||'Все','plot('+n+')',size===n?'selectedRange':'')).join('')+'<small>Пунктир · '+target+'</small>'
+ $('ranges').innerHTML=[10,30,0].map(n=>btn(n||'Все','plot('+n+')',size===n?'selectedRange':'')).join('')+'<small>Следующая цель · '+target+'</small>'
  $('plot').innerHTML='<svg viewBox="0 0 1000 210" preserveAspectRatio="none" class=chart tabindex=0 aria-label="Рейтинг по партиям, выбор стрелками"><defs><linearGradient id=gr x2="0" y2="1"><stop stop-color="#a2d961" stop-opacity=".38"/><stop offset="1" stop-color="#a2d961" stop-opacity="0"/></linearGradient></defs><path d="M8 210 L'+line+' L992 210Z" fill="url(#gr)"/><path d="M0 '+(8+194*(max-target)/(max-min))+'H1000" stroke="#ddd" stroke-dasharray="5 6"/><polyline points="'+line+'" fill="none" stroke="#a2d961" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><i id=mark></i><i id=spot></i>'
  let svg=$('plot').firstChild
  function select(z){
@@ -7819,8 +7899,8 @@ async function cloudPush(){
 async function hostedGames(){
  if(!original||job)return
  try{
- const info=await (await fetch('./archive.json',{cache:'no-store'})).json()
- if(info.version&&info.version!=='review3'&&info.version!=='tempo2'&&info.version!=='diamond1'&&info.version!=='smooth1'&&info.version!=='rush2'&&info.version!=='rush1'&&info.version!=='moments1'&&info.version!=='touch1'&&info.version!=='report4'&&info.version!=='report3'&&info.version!=='report2'&&info.version!=='report1'&&info.version!=='profiles1'&&info.version!=='blitz7'&&location.search!=='?build='+encodeURIComponent(info.version)){
+ const info=await (await fetch('./archive.json',{cache:'no-store',signal:AbortSignal.timeout(12000)})).json()
+ if(info.version&&info.version!=='live4'&&info.version!=='review3'&&info.version!=='tempo2'&&info.version!=='diamond1'&&info.version!=='smooth1'&&info.version!=='rush2'&&info.version!=='rush1'&&info.version!=='moments1'&&info.version!=='touch1'&&info.version!=='report4'&&info.version!=='report3'&&info.version!=='report2'&&info.version!=='report1'&&info.version!=='profiles1'&&info.version!=='blitz7'&&location.search!=='?build='+encodeURIComponent(info.version)){
   if(mode===0){location.replace(location.pathname+'?build='+encodeURIComponent(info.version));return}
   if(!$('newBuild'))$('syncLabel').insertAdjacentHTML('afterend','<button id=newBuild>Новая версия</button>')
   $('newBuild').onclick=()=>location.replace(location.pathname+'?build='+encodeURIComponent(info.version))
@@ -7944,13 +8024,14 @@ function imports(){
  if(job)return
  if(!player)return profiles()
  menu(-1);if(!G.length)$('nav').innerHTML=btn('Профили','profiles()')+btn('Анализ партии','singlePage()');A.style.minHeight=''
- A.innerHTML='<article class=people><small>CHESS.COM · '+player+'</small><h2>Анализ партий</h2><p>Выбери контроль. Проверим все месяцы и разберём пропущенные рейтинговые партии в обычные шахматы. Готовые партии пропустим.</p>'+
+ A.innerHTML='<article class=people><small>CHESS.COM · '+player+'</small><h2>Анализ партий</h2><p>Выбери контроль. Проверим все месяцы и разберём пропущенные рейтинговые партии в обычные шахматы. Готовые партии пропустим. После импорта новые партии этого контроля будут разбираться при входе.</p>'+
  ['rapid','blitz'].map((k,i)=>row('<div><b>'+(i?'Блиц':'Рапид')+'</b><br><small>'+G.filter(g=>g.kind==='blitz'?i:!i).length+' в архиве</small></div>'+btn('Запустить',"startImport('"+k+"')",'primary run'))).join('')+
  '<p><small>Stockfish работает на этом устройстве в один поток. Возможны нагрев и расход батареи. Оставь страницу открытой. После паузы можно продолжить с последней готовой партии. На другом устройстве расчёт потребуется повторить. Личная ссылка переносит решённые задачи.</small></p><progress hidden id=batchProgress></progress><p id=batchMsg role=status></p><nav>'+btn('Пауза','job?.abort()','pauseImport')+btn('К обзору','overview()','finishImport')+'</nav></article>'
  document.querySelector('.pauseImport').hidden=true
  document.querySelector('.finishImport').hidden=!G.length
 }
 async function startImport(type){
+ liveJob?.abort()
  if(job)return
  const controller=job=new AbortController(),signal=controller.signal
  const msg=$('batchMsg'),meter=$('batchProgress'),controls=[...document.querySelectorAll('header button,.sync button,.run,.finishImport')]
@@ -8029,7 +8110,8 @@ async function processGame(g,engine){
   if(t!=null)timeLeft=t
   if(h>=5&&!own){
    const diff=moves[h-1][5]-moves[h][5]
-   if(diff>=200&&moves[h-1][5]>=-150&&moves[h][5]<=150){errors.push(h-1);candidates.push([diff,h-1])}
+   if(diff>=200&&moves[h-1][5]>=-150&&moves[h][5]<=150)errors.push(h-1)
+   if(diff>=110&&moves[h-1][5]>=-150&&moves[h-1][1]!==moves[h-1][6])candidates.push([diff,h-1])
   }
  }
  const gameData={i:G.length,w,tc:g.time_control,kind:g.time_class,name:other.username,rating:Number(me.rating),opp:Number(other.rating),res:me.result,other:other.result,url:g.url,date:new Date((g.end_time+10800)*1000).toISOString().slice(0,16).replace('T',' '),moves,errors,r:me.result==='win'?1:other.result==='win'?-1:0,personal:true}
@@ -8073,7 +8155,12 @@ async function bootProfiles(){
  cloudPush()
  setInterval(()=>{if(!document.hidden&&sessionKey&&!job)cloudPush()},45000)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!job)cloudPush()})
- if(original)setInterval(()=>{if(!document.hidden&&!job&&mode!==-1)updateGames()},300000)
+ autoGames()
+ const resume=()=>{if(!document.hidden&&Date.now()-checkedAt>30000)autoGames()}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)liveJob?.abort();else resume()})
+ window.addEventListener('pageshow',resume)
+ window.addEventListener('online',()=>autoGames())
+ setInterval(async()=>{if(!document.hidden&&!job&&!liveJob&&mode!==-1){if(original)await updateGames();await autoGames()}},300000)
 }
 bootProfiles()
 </script><!--                     GNU AFFERO GENERAL PUBLIC LICENSE
