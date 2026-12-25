@@ -33,7 +33,7 @@ jobs:
             git commit -m 'Refresh public games and tactics'
             git push
           fi
-      - run: mkdir public && cp index.html archive.json LICENSE public/
+      - run: mkdir public && cp index.html archive.json LICENSE visitor-stats.js public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
