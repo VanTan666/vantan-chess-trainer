@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "baseline": {
+    "rating": 812,
+    "endTime": 1798186933,
+    "cutoffUrl": "https://www.chess.com/game/live/190739256484",
+    "excludedUrlsAtCutoff": [
+      "https://www.chess.com/game/live/190739256484"
+    ],
+    "games": 100,
+    "ownMoves": 3765,
+    "acpl": 56.16,
+    "blunders": 269,
+    "blundersPer100": 7.14,
+    "winningPositionsGames": 74,
+    "winningConverted": 48,
+    "conversionPercent": 64.86,
+    "referenceDate": "2026-12-25",
+    "engine": "Stockfish 17.1",
+    "nodesPerPosition": 40000
+  },
+  "source": {
+    "player": "vantanww",
+    "mode": "rated rapid standard; exclude Pegasonik",
+    "archive": "https://api.chess.com/pub/player/vantanww/games/archives",
+    "engine": "Stockfish 17.1",
+    "nodesPerPosition": 40000,
+    "hashMB": 16,
+    "threadsPerGame": 1,
+    "scoreClipCp": 1000,
+    "mateMappingCp": 1000,
+    "blunderThresholdCp": 200,
+    "winOpportunityThresholdCp": 300,
+    "winOpportunityMinPly": 21,
+    "batchSize": 50
+  },
+  "cursor": {
+    "endTime": 1798186933,
+    "urlsAtEndTime": [
+      "https://www.chess.com/game/live/190739256484"
+    ]
+  },
+  "batches": [],
+  "pending": 0,
+  "exercises": [],
+  "latestRapid": {
+    "rating": 812,
+    "endTime": 1798186933,
+    "sourceUrl": "https://www.chess.com/game/live/190739256484"
+  }
+}
