@@ -41,11 +41,11 @@
     ]
   },
   "batches": [],
-  "pending": 0,
+  "pending": 2,
   "exercises": [],
   "latestRapid": {
-    "rating": 812,
-    "endTime": 1798186933,
-    "sourceUrl": "https://www.chess.com/game/live/190739256484"
+    "rating": 804,
+    "endTime": 1798224622,
+    "sourceUrl": "https://www.chess.com/game/live/190792083098"
   }
 }
