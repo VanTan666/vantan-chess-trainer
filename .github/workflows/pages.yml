@@ -15,25 +15,49 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 50
     environment: github-pages
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install public chess-data validation dependency
+        run: python3 -m pip install chess==1.11.2
       - name: Refresh rated games
         if: github.event_name != 'push'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y stockfish
-          python3 -m pip install chess==1.11.2
           python3 refresh.py
-          if ! git diff --quiet archive.json; then
+      - name: Personal rapid analysis (only complete batches of 50)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          python3 personal_analysis.py --install-engine "$RUNNER_TEMP/personal-stockfish" --workers 2 --max-batches 1
+      # This JSON is public Chess.com game/engine data expressly requested for
+      # publication. Private training attempts remain browser-local and never
+      # enter this checkout. Reject unknown or non-public schema before any push.
+      - name: Validate public-only analysis data and source exercises
+        run: |
+          python3 validate_public_analysis.py
+          python3 personal_exercises_test.py
+      - name: Commit updated public game data
+        if: github.event_name != 'push'
+        run: |
+          if ! git diff --quiet -- archive.json personal-analysis.json; then
             git config user.name github-actions
             git config user.email github-actions@users.noreply.github.com
-            git add archive.json
-            git commit -m 'Refresh public games and tactics'
+            git add archive.json personal-analysis.json
+            git commit -m 'Refresh public games and personal analysis'
             git push
           fi
-      - run: mkdir public && cp index.html archive.json LICENSE visitor-stats.js public/
+      # The GITHUB_TOKEN commit does not trigger a new push workflow; publish the
+      # exact checked-out (including newly committed) files in this same run.
+      - run: mkdir public && cp index.html archive.json LICENSE visitor-stats.js personal-trainer.js personal-trainer.css personal-progress.js personal-exercises.json personal-analysis.json public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
