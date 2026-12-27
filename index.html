@@ -1,5 +1,6 @@
 <!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мои шахматы • Рапид и блиц</title>
-<style>button.partial{color:#ffcd65!important;background:#433721!important;box-shadow:inset 0 0 0 1px #af8745}</style><style>
+<style>button.partial{color:#ffcd65!important;background:#433721!important;box-shadow:inset 0 0 0 1px #af8745}
+</style><style>
 html,body,main,button,a,input,select,textarea,label,summary,dialog,.moves,#rvBody,#coach{touch-action:manipulation}
 *{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#18382f;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial}main{max-width:1080px;margin:auto;padding:20px}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}strong{font-size:22px;letter-spacing:-.7px}button,select,input{font:inherit;border:none;border-radius:10px;background:#e6e9df;color:inherit;padding:10px 15px;cursor:pointer}button:hover{filter:brightness(.94)}.on,.primary{background:#194e40;color:white}section,article{background:#fffefa;border-radius:22px;padding:24px;margin-bottom:16px}section{background:#103e34;color:#fff;overflow:hidden}small,label{font-size:13px;color:#61766e}section small{color:#b7d6c8}h1,h2,h3,p{margin:0 0 12px}h1{font:normal 48px Georgia}h2{font:normal 31px Georgia}b{font-weight:650}a{color:#157356}section b{color:#c6ef89}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.play{grid-template-columns:1.35fr 1fr;align-items:start}.row{justify-content:space-between}.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:14px 0}.bar span{background:#368566}.bar span+span{background:#c8cbbb}.bar span:last-child{background:#db785e}.pill{display:inline-block;background:#eaf2db;border-radius:9px;padding:6px 10px;font-size:14px;margin-bottom:12px}.list{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:12px 0}.list button{padding:8px 0}.done{background:#bce39a;color:#163f32}.note{background:#f4f1e5;border-radius:12px;padding:14px;margin:14px 0}.chart{width:100%;display:block}.game{width:100%;background:transparent;border-bottom:1px solid #ddd;border-radius:0;text-align:left}.game:hover{background:#edf2e7}.moves{max-height:150px;overflow:auto;margin:12px 0}.moves button{padding:5px 8px;margin:2px;font-size:14px}.bad{color:#a63d23;background:#fae5db}select,input{max-width:100%}footer{font-size:13px;color:#62786c;margin-top:18px}button:disabled{opacity:.45}input[type=range]{width:100%;accent-color:#28735b;padding:0} @media(max-width:740px){main{padding:12px}.grid{grid-template-columns:1fr;gap:10px}article,section{padding:16px;margin-bottom:8px}nav button{padding:8px 10px}header{margin-bottom:14px}.board i{font-size:9px}h2{font-size:26px}.play article{order:2}.chart{height:120px}h1{font-size:38px}}
 .cg-wrap {
@@ -738,6 +739,29 @@ header:before{padding-left:12px}
 .rvTop>b{font-size:clamp(15px,1.6vw,19px)}
 @media(max-width:370px){.rvTop button{font-size:12px;padding:6px}.rvTop .skinPicker{gap:1px}}
 @media(prefers-reduced-motion:reduce){#rvFill,#rvMark i,.training .whitefill{transition:none!important;animation:none!important}}
+/* Clear report navigation: preserve the selected move while switching views. */
+.rv:not(.watching) .rvTabs{display:flex}
+.rvBestRow{display:grid;gap:4px;width:100%;order:0}
+.rvBestRow button{background:#30483d;color:#ddf4e3;border:1px solid #547961;font-weight:720;min-height:42px;width:100%}
+.rvBestRow button[aria-pressed=true]{background:var(--mint);color:#182511}
+.rvBestRow small{font-size:12px;color:var(--mute)}
+.rvBestRow small:empty{display:none}
+.pvLabel{display:block;color:var(--mute);margin-bottom:5px}
+.rvPanel #coach{height:auto;min-height:78px;flex-shrink:0}
+@media(min-width:831px){.rvPanel{overflow-y:auto}.rvPanel #rvBody{min-height:112px}.rvBestRow,.rvPanel .rvTop,.rvPanel .rvTabs,.rvPanel .rvTools,#rvPlot,#pvReport{flex-shrink:0}}
+.rvPanel .rvTools{gap:6px}
+.rvPanel .rvTools #watch{font-size:15px;min-height:42px;padding:8px}
+@media(max-width:830px){
+ .rvBestRow{order:0;margin:0}
+ .rvPanel #coach{height:auto;min-height:0}
+ .rvPanel .rvTools{order:1}
+ .rv.watching .rvPanel .rvTools{order:1}
+ #pvReport{order:1}
+ .rvTabs{order:2}
+ .rvPanel #rvBody{order:3;max-height:350px}
+ .rv:not(.watching) .rvPanel #rvBody{order:3;max-height:350px;overflow:auto}
+ .rv:not(.watching) #rvPlot{order:4}
+}
 </style><main><header><button id=profileBtn onclick="profiles()">♞ Профили</button><nav id=nav></nav></header><div class="row sync"><small id=syncLabel></small><nav><button id="cloudLabel" onclick="pairPanelOpen()">Прогресс</button><button onclick="imports()">Обновить архив</button><button id=audioBtn onclick="toggleAudio()"></button></nav></div><div id=app></div><footer><details><summary>Об оценках и лицензиях</summary>Chess.com · МСК · Рейтинговые партии в блиц и рапид. Рейтинг указан по архиву Chess.com. Оценки Stockfish 19 приблизительные, глубина зависит от режима. <a href="https://github.com/lichess-org/chessground">Chessground 10.5.0</a> · GPLv3 · Фигуры Cburnett, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. · <a href="https://github.com/lichess-org/lila/tree/f2f1da8929/ui/puzzle/src">Lila Puzzle</a> · AGPLv3. Локальная адаптация. · <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 19 Lite</a> · GPLv3 · chess.js · Звук хода Lichess Standard.</details><p style="margin:.75rem 0 0">Связь: <a href="mailto:cubetimeevery@gmail.com">cubetimeevery@gmail.com</a></p></footer></main>
 <script>
 (() => {
@@ -7224,7 +7248,7 @@ async function runSingle(raw){
 function isKeyMove(r){return r.k<=2||r.k>=7||r.m.san.endsWith('#')}
 function nextMoment(){return report.list.find(r=>r.h>=j&&isKeyMove(r))}
 function watchLabel(){
- if(!$('movesTab').classList.contains('on'))return 'Смотреть отчёт →'
+ if(!$('movesTab').classList.contains('on'))return j?'Вернуться к ходу →':'К ходам →'
  if(j===report.list.length)return 'К сводке'
  return nextMoment()?'Далее →':'К концу партии →'
 }
@@ -7253,10 +7277,10 @@ function playUntil(target){
 }
 function watchReport(){
  if(rushTimer!==null){pauseRush();return}
- if(j===report.list.length&&$('movesTab').classList.contains('on')){rvTab(0);reviewStep(0,true);return}
+ if(j===report.list.length&&$('movesTab').classList.contains('on')){rvTab(0);return}
  const first=!$('movesTab').classList.contains('on'),moment=nextMoment()
  if(first)rvTab(1)
- if(first)reviewStep(1);else playUntil(moment?moment.h+1:report.list.length)
+ else playUntil(moment?moment.h+1:report.list.length)
  if(phoneLayout.matches)scrollTo(0,0)
 }
 function freeSetup(c,callback){
@@ -7309,7 +7333,7 @@ function puzzleExplanation(){
  const c=practicePosition('solution',h)
  return practiceLine.explanation=explainMove(new Chess(c.fen()).move(S[0][1]))
 }
-let report,deepJob=null
+let report,deepJob=null,reviewBetter=false
 // Retain only the most recent report and dashboard game.
 const recentReports=new Map()
 function readReport(g){
@@ -7395,7 +7419,7 @@ function jumpKind(k,i){
 function rvTab(t){pauseRush();
  A.querySelector('.rv').classList.toggle('watching',!!t)
 
- $('statsTab').classList.toggle('on',!t);$('movesTab').classList.toggle('on',!!t);$('watch').textContent=watchLabel()
+ $('statsTab').classList.toggle('on',!t);$('movesTab').classList.toggle('on',!!t);$('statsTab').setAttribute('aria-pressed',String(!t));$('movesTab').setAttribute('aria-pressed',String(!!t));$('watch').textContent=watchLabel()
  $('rvBody').innerHTML=t?'<div class=rvMoves>'+report.list.map(({m,k,h})=>
  (h%2?'':'<small>'+(h/2+1)+'</small>')+'<button onclick="reviewStep('+(h+1)+')" data-ply="'+(h+1)+'">'+m.san+badge(k)+'</button>').join('')+'</div>':rvSummary()
  $('rvBody').scrollTop=0;highlightReview()
@@ -7417,52 +7441,63 @@ function rvPlayer(me){
  const g=report.g,w=g.w===me
  return '<div class=rplayer><span class="side'+(w?0:1)+'">'+(w?'♔':'♚')+'</span><b>'+(me?(g.me||player):g.name)+'</b><small>'+(me?g.rating:g.opp)+'</small><strong id="'+(me?'myClock':'oppClock')+'"></strong></div>'
 }
-function reviewStep(p,quiet=false){pauseRush();
+function bestForReview(r){
+ if(!r?.best)return null
+ try{const c=new Chess(r.m.before),m=c.move(r.best);return m?.from&&m?.to?m:null}catch{return null}
+}
+function reviewStep(p,quiet=false,preview=false){pauseRush();
  const {list,g,series}=report,n=list.length
  const next=Math.max(0,Math.min(p,n))
  if(!quiet&&next!==j)sound('move')
  if(cg&&Math.abs(next-j)>1)skipTween=true
  j=next
- const r=list[j-1],v=series[j],m=g.moves[j]
+ const r=list[j-1],bestMove=bestForReview(r)
+ reviewBetter=!!(preview&&bestMove)
+ const boardPly=reviewBetter?j-1:j,v=series[boardPly],m=g.moves[boardPly],boardMove=list[boardPly-1]
  $('watch').textContent=watchLabel()
- board(m[0],g.w,r?.m.lan||'',[],j%2===0,!!r&&/[+#]$/.test(r.m.san))
- const c=r?(r.position??=new Chess(r.m.after)):new Chess()
- freeSetup(c,move=>{
+ board(m[0],g.w,boardMove?.m.lan||'',[],boardPly%2===0,!!boardMove&&/[+#]$/.test(boardMove.m.san))
+ const c=reviewBetter?new Chess(r.m.before):r?(r.position??=new Chess(r.m.after)):new Chess()
+ if(reviewBetter){config.movable.color=undefined;config.movable.dests=new Map();config.movable.free=false;config.draggable.enabled=false}
+ else freeSetup(c,move=>{
   if(list[j]?.m.lan===move.lan){if(!$('movesTab').classList.contains('on'))rvTab(1);reviewStep(j+1)}
   else reviewLab(move)
  })
  if(!cg)mount();else syncGround()
+ cg.setShapes(reviewBetter?[{orig:bestMove.from,dest:bestMove.to,brush:'green'}]:[])
  const mark=$('rvMark')
  mark.innerHTML=''
- if(r){
+ if(r&&!reviewBetter){
   const t=r.m.to,x=t.charCodeAt(0)-97,y=+t[1]-1,white=g.w!==flipped
   mark.style.left=((white?x:7-x)+.88)*12.5+'%';mark.style.top=((white?7-y:y)+.12)*12.5+'%'
   mark.innerHTML=badge(r.k)
  }
  $('rvFill').style.transform='scaleY('+(chance(v)/100)+')'
  $('rvMeter').classList.toggle('reverse',g.w===flipped)
- $('needle').setAttribute('d','M'+(800*j/Math.max(n,1))+' 0v176')
- $('rvCount').textContent=j+' / '+n
+ $('needle').setAttribute('d','M'+(800*boardPly/Math.max(n,1))+' 0v176')
+ $('rvCount').textContent=(reviewBetter?'До '+j:j)+' / '+n
  $('rvPrev').disabled=!j;$('rvNext').disabled=j===n
- paintClocks()
+ paintClocks(boardPly)
  let title='Итог партии',msg=(g.resultText||result(g))+' · '+(g.standalone?(g.tc?clockName(g.tc):'PGN'):labelGame(g))+' · Ходов — '+Math.ceil(n/2),symbol='<i class=reviewLogo>♞</i>'
  if(r){
   const {k,m,best,own,after,before}=r
   title=num(r.h)+' '+m.san+' · '+grades[k][0];symbol=badge(k)
   const subject=own?'Ты':'Соперник'
-  const text=m.san.endsWith('#')?'Мат.':k===0?r.sac:k===1?'Сильный ход в критический момент.':k===2?'Тактическая угроза. Сильнейший ответ — '+list[j].best+'.':k===3?'Знакомая дебютная позиция.':k>=7?(own?'Потеряно ':'Соперник потерял ')+Math.round(r.loss)+' п. п. шансов.':m.captured?subject+(own?' забираешь ':' забирает ')+({p:'пешку',n:'коня',b:'слона',r:'ладью',q:'ферзя'}[m.captured])+' на '+m.to+'.':m.san.endsWith('+')?'Шах королю.':best===m.san?'Первый выбор Stockfish.':'Оценка за белых '+scoreText(before*(r.white?1:-1))+' → '+scoreText(v)+'.'
-  msg=text+(best&&best!==m.san?' <button class=alternative onclick="showBetter()">Показать '+best+'</button>':'')+(k>=7&&m.after&&list[j]?.best?' Ответ — '+list[j]?.best+'.':'')
+  const text=m.san.endsWith('#')?'Мат.':k===0?r.sac:k===1?'Сильный ход в критический момент.':k===2?'Тактическая угроза.'+(list[j]?.best?' Сильнейший ответ — '+list[j].best+'.':''):k===3?'Знакомая дебютная позиция.':k>=7?(own?'Потеряно ':'Соперник потерял ')+Math.round(r.loss)+' п. п. шансов.':m.captured?subject+(own?' забираешь ':' забирает ')+({p:'пешку',n:'коня',b:'слона',r:'ладью',q:'ферзя'}[m.captured])+' на '+m.to+'.':m.san.endsWith('+')?'Шах королю.':best===m.san?'Первый выбор Stockfish.':'Оценка за белых '+scoreText(before*(r.white?1:-1))+' → '+scoreText(v)+'.'
+  msg=text+(k>=7&&m.after&&list[j]?.best?' Ответ — '+list[j]?.best+'.':'')
  }
+ if(reviewBetter){title=num(r.h)+' '+bestMove.san+' · Лучший ход';symbol=badge(4);msg='Позиция до '+num(r.h)+' '+r.m.san+'. Ходят '+(r.white?'белые':'чёрные')+'. Стрелка показывает выбор движка.'}
+ const bestButton=$('rvBest');bestButton.disabled=!bestMove;bestButton.textContent=reviewBetter?'Вернуться к ходу партии':'Лучший ход'+(bestMove?' · '+bestMove.san:'');bestButton.title=bestMove?'Показать позицию до выбранного хода':r?'Нет готового легального хода движка':'Выбери ход партии'
+ bestButton.setAttribute('aria-pressed',String(reviewBetter));$('rvBestHint').textContent=reviewBetter?'Ты смотришь альтернативу; выбранный ход сохранён.':!r?'Выбери ход партии, чтобы посмотреть альтернативу.':!bestMove?'Нет готового результата движка для этой позиции.':''
  let pvBox=$('pvReport')
- const variants=report.extra?.[j]
+ const variants=report.extra?.[boardPly]
  if(variants?.[0]?.[2]){
   const lines=variants.rendered??=variants.map(([score,uci,pv])=>{
-   const pos=new Chess(r?r.m.after:undefined),names=[]
+   const pos=new Chess(reviewBetter?r.m.before:r?r.m.after:undefined),names=[]
    for(const u of pv){try{names.push((pos.turn()==='w'?pos.moveNumber()+'. ':names.length?'':pos.moveNumber()+'… ')+pos.move(u).san)}catch{break}}
-   return '<div><b>'+scoreText(score*(j%2?-1:1))+'</b>'+names.join(' ')+'</div>'
+   return '<div><b>'+scoreText(score*(boardPly%2?-1:1))+'</b>'+names.join(' ')+'</div>'
   })
-  if(!pvBox){pvBox=document.createElement('div');pvBox.id='pvReport';$('coach').after(pvBox)}
-  pvBox.innerHTML=lines.join('')
+  if(!pvBox){pvBox=document.createElement('div');pvBox.id='pvReport';$('rvBest').parentElement.after(pvBox)}
+  pvBox.innerHTML='<small class=pvLabel>'+ (reviewBetter?'Варианты до хода':'Варианты после хода')+' · ходят '+(boardPly%2?'чёрные':'белые')+'</small>'+lines.join('')
  }else pvBox?.remove()
  $('coach').innerHTML=symbol+'<div><b>'+title+'</b><p>'+msg+'</p></div><strong title="Оценка за белых">'+scoreText(v)+'</strong>'
  highlightReview()
@@ -7470,7 +7505,8 @@ function reviewStep(p,quiet=false){pauseRush();
 function reviewLab(move){pauseRush();
  deepJob?.abort()
  const g=report.g,key=profileSpace+'review'+g.url,played=report.list.map(r=>r.m.lan)
- lab={review:true,cache:new Map(),key,color:g.w?'w':'b',lines:[],hints:true,auto:false,paths:[played,played.slice(0,j),...JSON.parse(localStorage[key]||'[]')],index:0,ply:j,h:j}
+ const p=reviewBetter?Math.max(0,j-1):j
+ lab={review:true,cache:new Map(),key,color:g.w?'w':'b',lines:[],hints:true,auto:false,paths:[played,played.slice(0,p),...JSON.parse(localStorage[key]||'[]')],index:0,ply:p,h:p}
  enterVariation(move);scrollTo(0,0)
 }
 const reviewCache=new Map()
@@ -7497,20 +7533,21 @@ async function refine(){
 }
 function game(i,h,reopen=false,fromHub=false){
  if(!reopen&&$('rvBody')&&idx===i){reviewStep(h);return}
+ const priorTab=reopen&&$('movesTab')?$('movesTab').classList.contains('on'):null
  if(!reopen)hubOrigin=fromHub;menu(hubOrigin?4:2);A.style.minHeight='';idx=i;j=h
  const g=i===-1?single:G[i],current=readReport(g),extra=current.extra
  if(g.standalone&&extra)for(let h=0;h<extra.length;h++){
   const line=extra[h]?.[0]
   if(line)g.moves[h][5]=line[0]*((h%2===0)===g.w?1:-1)
  }
- report=current
+ report=current;reviewBetter=false
  A.innerHTML='<div class=rv><div class=rvLeft>'+rvPlayer(false)+'<div class=rvStage><div id=rvMeter><div id=rvFill></div></div>'+board(g.moves[0][0],g.w)+'<div id=rvMark></div></div>'+rvPlayer(true)+'</div>'+
- '<aside class=rvPanel><div class=rvTop>'+(hubOrigin||g.standalone?btn('‹ Анализ','singlePage()'):btn('‹ Партии','archive()'))+'<b>Отчёт о партии</b>'+'<div class=skinPicker>'+skinMenu()+btn('↻','flipReview()')+'</div>'+'</div><div id=coach></div><div id=rvPlot>'+reviewGraph()+'</div>'+
+ '<aside class=rvPanel><div class=rvTop>'+(hubOrigin||g.standalone?btn('‹ Анализ','singlePage()'):btn('‹ Партии','archive()'))+'<b>Отчёт о партии</b>'+'<div class=skinPicker>'+skinMenu()+btn('↻','flipReview()')+'</div>'+'</div><div id=coach></div><div class=rvBestRow><button id=rvBest onclick="showBetter()" aria-pressed=false>Лучший ход</button><small id=rvBestHint></small></div><div id=rvPlot>'+reviewGraph()+'</div>'+
  '<nav class=rvTabs><button id=statsTab onclick="rvTab(0)">Сводка</button><button id=movesTab onclick="rvTab(1)">Ходы</button></nav><div id=rvBody></div>'+
  '<div class=rvTools>'+(extra?.[0]?.[0]?.[3]===500000?'<small>✓ 500 тыс. узлов</small>':'<button id=refine title="Stockfish · 500 000 узлов на позицию, один поток" onclick="refine()">Углубить · 500 тыс.</button>')+btn('Свободный анализ','reviewLab()')+'<button id=watch class=primary onclick="watchReport()">Смотреть отчёт →</button>'+'</div></aside>'+
  '<nav class=rvNav>'+btn('⇤','reviewStep(0)')+'<button aria-label="Назад" id=rvPrev onclick="reviewStep(j-1)">‹</button><b id=rvCount></b><button aria-label="Вперёд" id=rvNext onclick="reviewStep(j+1)">›</button>'+btn('⇥','reviewStep(report.list.length)')+'</nav></div>'+
  '<details class=method><summary>Как считаются оценки</summary><p>«Далее» ведёт к следующей отметке на графике за любую сторону. Отмечаем бриллиантовые и замечательные ходы, неточности, ошибки, упущения, зевки и мат. Стрелки перемещают на один полуход.</p><p>Оценки Stockfish показаны за белых. Точность Tempo рассчитывается по оценкам Stockfish. Первый выбор получает 100. Остальные ходы теряют баллы за падение оценки, особенно в борьбе за равенство. Чем серьёзнее ошибка, тем сильнее она влияет на итог. Формула настроена на 156 партиях и проверена на 52 других. Ник и готовые оценки Chess.com при разборе не используются. Классификация ходов рассчитывается отдельно. Для бриллиантового хода ищем жертву при сильной игре, проверяем легальные взятия и ответные размены. В быстром режиме учитываем только принятые жертвы. Оценки приблизительные.</p>'+grades.map(([name,s,color,d],k)=>'<p>'+badge(k)+' '+name+' · '+d+'</p>').join('')+(g.standalone?(g.url.startsWith('https://')?'<a target=_blank rel=noopener href="'+g.url+'">Источник партии ↗</a>':''):link(g))+'</details>'
- rvTab(j>0?1:0);reviewStep(j,true);fillClocks(g)
+ rvTab(priorTab!==null?Number(priorTab):j>0?1:0);reviewStep(j,true);fillClocks(g)
  const svg=$('rvGraph')
  let seekFrame=0,targetPly
  function seek(e){
@@ -7518,7 +7555,7 @@ function game(i,h,reopen=false,fromHub=false){
   targetPly=Math.round(report.list.length*(e.clientX-r.left)/r.width)
   if(!seekFrame)seekFrame=requestAnimationFrame(()=>{
    seekFrame=0
-   if(svg.isConnected&&j!==targetPly)reviewStep(targetPly,true)
+   if(svg.isConnected&&(j!==targetPly||reviewBetter))reviewStep(targetPly,true)
   })
  }
  svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);seek(e)}
@@ -7529,7 +7566,7 @@ function flipReview(){
  flipped=!flipped
  const a=document.querySelector('.rvLeft'),b=a.firstElementChild
  a.prepend(a.lastElementChild);a.append(b)
- reviewStep(j,true)
+ reviewStep(j,true,reviewBetter)
 }
 async function fillClocks(g){
  if(g.standalone||g.loadedClocks)return
@@ -7545,24 +7582,21 @@ async function fillClocks(g){
   if($('rvBody')&&report.g===g){paintClocks();if($('rvBody').querySelector('.rvData'))$('rvBody').innerHTML=rvSummary()}
  }catch{}
 }
-function paintClocks(){
+function paintClocks(ply=reviewBetter?Math.max(0,j-1):j){
  const {g}=report
  for(const me of [true,false]){
   const clock=$(me?'myClock':'oppClock')
-  let h=j-1
+  let h=ply-1
   if((h%2===0)!==(me===g.w))h--
   const t=h<0?(g.standalone&&!g.tc?null:parseInt(g.tc||'600')):g.loadedClocks?.[h]??g.moves[h][4]
   clock.textContent=t!=null?time(Math.floor(t)):'—'
  }
 }
 function showBetter(){
- const r=report.list[j-1]
- if(!r?.best)return
- const c=new Chess(r.m.before),move=c.move(r.best)
- reviewStep(j-1,true)
- cg.setShapes([{orig:move.from,dest:move.to,brush:'green'}])
- $('coach').innerHTML=badge(4)+'<div><b>'+num(j)+' '+r.best+' · Выбор движка</b><p>В партии было '+r.m.san+'. Стрелка показывает альтернативу.</p></div>'+btn('Вернуть','reviewStep(j+1,true)')
+ if(!bestForReview(report.list[j-1]))return
+ reviewStep(j,true,!reviewBetter)
 }
+
 let miniBoard
 function feature(g){
  const r=readReport(g),key=r.list.filter(x=>x.own).sort((a,b)=>b.loss-a.loss)[0]
